@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Through Every Season | Osama &amp; Amal ♡</title>
+<link rel="icon" id="fav" type="image/svg+xml" href="">
+<link rel="apple-touch-icon" id="touchicon" href="">
+<style>
+/* VOICE: tender, quiet, a private gift
+   IDEA: a living dot-grid painting of one swing under one tree, where only the seasons move
+   PICTURE: full-screen procedural scene; two people from behind on the swing
+   COLOUR and TYPE: the seasons own the colour; script for names, soft serif italic for words
+   LAYOUT: full-bleed canvas, signature at the bottom, controls hidden until touched */
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh}
+#ui{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(8,10,14,.32);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);opacity:0;pointer-events:none;transition:opacity .7s ease;z-index:5}
+#ui.show{opacity:1;pointer-events:auto}
+#ui button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:rgba(255,255,255,.72);width:38px;height:38px;border-radius:999px;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .3s,color .3s}
+#ui button.on{background:rgba(255,255,255,.16);color:#fff}
+#ui button:focus-visible{outline:2px solid rgba(255,200,220,.8);outline-offset:1px}
+#ui svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#ui button.lang{font:600 16px/1 "Noto Naskh Arabic","Geeza Pro",Georgia,serif}
+#ui .sep{width:1px;margin:8px 3px;background:rgba(255,255,255,.14)}
+#msg{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity 1.2s ease;z-index:4}
+#msg.show{opacity:1;pointer-events:auto}
+#msg p{margin:0 24px;max-width:560px;text-align:center;color:#fff3f6;font:italic 400 clamp(21px,6vw,36px)/1.4 "Snell Roundhand","Segoe Script","Apple Chancery","Brush Script MT",cursive;text-shadow:0 0 18px rgba(255,140,180,.75),0 0 42px rgba(255,190,120,.45);padding:28px 26px;border-radius:28px;background:radial-gradient(ellipse at center,rgba(20,8,16,.55),rgba(0,0,0,0) 70%)}
+#msg.ar p{font:400 clamp(21px,6.2vw,34px)/1.7 "Noto Naskh Arabic","Geeza Pro","Damascus",serif}
+#fb{position:fixed;inset:0;display:none;place-items:center;color:#f6b;font:18px Georgia,serif;text-align:center;padding:24px}
+@media (prefers-reduced-motion:reduce){#ui,#msg{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Osama and Amal on a swing through the four seasons"></canvas>
+<div id="ui" role="toolbar" aria-label="Scene controls">
+  <button id="b0" aria-label="Spring"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="6.5" r="3"/><circle cx="17.2" cy="10.3" r="3"/><circle cx="15.2" cy="16.5" r="3"/><circle cx="8.8" cy="16.5" r="3"/><circle cx="6.8" cy="10.3" r="3"/></svg></button>
+  <button id="b1" aria-label="Summer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button>
+  <button id="b2" aria-label="Autumn"><svg viewBox="0 0 24 24"><path d="M5 19C5 10 10 5 20 4c-1 10-6 15-15 15z"/><path d="M5 19l8-8"/></svg></button>
+  <button id="b3" aria-label="Winter"><svg viewBox="0 0 24 24"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4l2.5 2 2.5-2M9.5 20l2.5-2 2.5 2"/></svg></button>
+  <span class="sep"></span>
+  <button id="bLang" aria-label="العربية" class="lang">ع</button>
+  <button id="bAuto" class="on" aria-label="Automatic seasons"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 13a8 8 0 0 0 14.6 4.5"/><path d="M5 3v4h4M19 21v-4h-4"/></svg></button>
+  <button id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24" id="icoPause"><path d="M9 5v14M15 5v14"/></svg></button>
+  <button id="bFull" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button id="bSound" aria-label="Mute" style="display:none"><svg viewBox="0 0 24 24" id="icoSound"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6"/></svg></button>
+</div>
+<div id="msg" role="dialog" aria-live="polite"><p id="msgText">In every season,<br>in every lifetime,<br>it’s you, Amal.<br>Always you. ♡</p></div>
+<div id="fb">This gift needs a browser with WebGL ♡</div>
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id);
+
+// ---------------------------------------------------------------- tab icon: 54 inside a heart
+{
+  const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ffa3c0'/><stop offset='1' stop-color='#c2185b'/></linearGradient></defs><path d='M32 58C13 44 3 34 3 21 3 11.5 10.5 5 19 5c5.8 0 10 3 13 8 3-5 7.2-8 13-8 8.5 0 16 6.5 16 16 0 13-10 23-29 37z' fill='url(#g)'/><text x='32' y='37' font-family='Georgia,serif' font-weight='700' font-size='21' text-anchor='middle' fill='#fff'>54</text></svg>";
+  $('fav').href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+  try {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 180;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#0b0608'; g.fillRect(0, 0, 180, 180);
+    const gr = g.createLinearGradient(20, 20, 160, 160); gr.addColorStop(0, '#ffa3c0'); gr.addColorStop(1, '#c2185b');
+    g.fillStyle = gr; g.beginPath();
+    for (let i = 0; i <= 64; i++) { const t = i / 64 * Math.PI * 2, x = 16 * Math.pow(Math.sin(t), 3), y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t); g.lineTo(90 + x * 4.7, 84 - y * 4.7); }
+    g.fill(); g.fillStyle = '#fff'; g.font = '700 54px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('54', 90, 86);
+    const png = cv.toDataURL('image/png');
+    $('touchicon').href = png;
+    const l = document.createElement('link'); l.rel = 'icon'; l.type = 'image/png'; l.href = png; document.head.appendChild(l);
+  } catch (e) {}
+}
+
+const canvas = $('c');
+const gl = canvas.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
+if (!gl) { $('fb').style.display = 'grid'; }
+else {
+
+// ---------------------------------------------------------------- helpers
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const prand = mulberry(54);
+const PR = (a, b) => a + (b - a) * prand();
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const mixv = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+
+// ---------------------------------------------------------------- scene geometry (frame units: width 0.5625, height 1, y down)
+const FW = 0.5625;
+const PIV = [0.30, 0.168], ROPE = 0.532, ROPE_X = 0.110;
+const HOR = 0.445;
+const SUNP = [0.17, 0.02];
+
+// ---------------------------------------------------------------- the tree (seeded, built once)
+const TREE = (() => {
+  const r = mulberry(5402);
+  const RR = (a, b) => a + (b - a) * r();
+  const segs = [], anchors = [], fronds = [];
+  const limbs = [
+    { p: [[0.49, 0.215], [0.44, 0.185], [0.38, 0.163], [0.31, 0.155], [0.24, 0.158], [0.17, 0.172], [0.10, 0.198], [0.03, 0.236], [-0.05, 0.285], [-0.14, 0.34], [-0.24, 0.39]], w0: 0.031, w1: 0.006, kids: 12 },
+    { p: [[0.475, 0.10], [0.42, 0.06], [0.34, 0.035], [0.25, 0.03], [0.15, 0.045], [0.05, 0.07], [-0.06, 0.11], [-0.18, 0.15], [-0.30, 0.17]], w0: 0.026, w1: 0.006, kids: 11 },
+    { p: [[0.47, 0.02], [0.40, -0.04], [0.30, -0.08], [0.18, -0.10], [0.05, -0.11], [-0.10, -0.10], [-0.26, -0.08]], w0: 0.024, w1: 0.006, kids: 9 },
+    { p: [[0.60, 0.06], [0.70, -0.01], [0.82, -0.05], [0.96, -0.05], [1.12, -0.02], [1.28, 0.03]], w0: 0.030, w1: 0.008, kids: 9 },
+    { p: [[0.62, 0.22], [0.72, 0.18], [0.84, 0.17], [0.98, 0.19], [1.14, 0.24]], w0: 0.022, w1: 0.006, kids: 8 },
+    { p: [[0.17, 0.172], [0.12, 0.215], [0.08, 0.26], [0.05, 0.31]], w0: 0.008, w1: 0.0025, kids: 3 },
+  ];
+  const swingZone = (x, y) => x > 0.16 && x < 0.44 && y > 0.185;
+  function grow(x, y, a, len, w, depth) {
+    let px = x, py = y;
+    const steps = 3;
+    for (let i = 0; i < steps; i++) {
+      a += RR(-0.3, 0.3);
+      if (depth >= 2) a += 0.08; // twigs droop a little
+      const l = len / steps, nx = px + Math.cos(a) * l, ny = py + Math.sin(a) * l;
+      if (swingZone(nx, ny) || ny > 0.37) break;
+      const ww = w * (1 - 0.4 * (i + 1) / steps);
+      segs.push([px, py, nx, ny, ww]);
+      if (!swingZone(nx, ny + 0.03)) anchors.push([nx, ny, depth === 1 ? RR(0.032, 0.052) : RR(0.02, 0.034)]);
+      px = nx; py = ny;
+      if (depth < 3) {
+        const kids = depth === 1 ? 2 : 1 + (r() < 0.5 ? 1 : 0);
+        for (let k = 0; k < kids; k++) if (r() < 0.72) grow(px, py, a + RR(0.35, 0.95) * (r() < 0.5 ? -1 : 1), len * RR(0.42, 0.68), ww * 0.62, depth + 1);
+      }
+    }
+  }
+  for (const L of limbs) {
+    const P = L.p, n = P.length - 1;
+    for (let i = 0; i < n; i++) {
+      const w = L.w0 + (L.w1 - L.w0) * (i / n);
+      segs.push([P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], w]);
+      if (P[i][0] < 0.455 || P[i][0] > 0.59) anchors.push([P[i][0], P[i][1] - 0.01, RR(0.045, 0.065)]);
+    }
+    for (let k = 0; k < L.kids; k++) {
+      const t = RR(0.12, 0.98) * n, i = Math.floor(t), f = t - i;
+      const x = P[i][0] + (P[i + 1][0] - P[i][0]) * f, y = P[i][1] + (P[i + 1][1] - P[i][1]) * f;
+      const ta = Math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]);
+      let a = ta + RR(0.4, 1.05) * (r() < 0.5 ? -1 : 1);
+      if (Math.sin(a) > 0.35 && r() < 0.6) a = ta - (a - ta);
+      const w = (L.w0 + (L.w1 - L.w0) * (t / n)) * 0.55;
+      grow(x, y, a, RR(0.07, 0.15), Math.max(w, 0.003), 1);
+    }
+  }
+  // willow fronds hang from the left side and beside the trunk, never in front of the swing
+  const src = anchors.filter(a => (a[0] < 0.155 || (a[0] > 0.445 && a[0] < 0.475)) && a[1] > 0.08 && a[1] < 0.34);
+  for (let k = 0; k < 95 && src.length; k++) {
+    const a = src[Math.floor(r() * src.length)];
+    const x = a[0] + RR(-0.012, 0.012), y = a[1] + RR(-0.005, 0.02);
+    let len = RR(0.1, 0.32) * (a[0] < 0.08 ? 1.15 : 0.85);
+    if (a[0] > 0.44) len = Math.min(len, 0.2);
+    len = Math.min(len, 0.62 - y);
+    fronds.push([x, y, len, RR(0, 6.28)]);
+  }
+  return { segs, anchors, fronds, trunk: [[0.468, 0.765], [0.476, 0.72], [0.482, 0.62], [0.486, 0.48], [0.487, 0.34], [0.483, 0.22], [0.477, 0.12], [0.47, 0.02], [0.462, -0.12], [0.455, -0.45], [0.66, -0.45], [0.64, 0.0], [0.622, 0.3], [0.628, 0.6], [0.65, 0.765]] };
+})();
+
+// ---------------------------------------------------------------- shaders
+const VS_QUAD = `attribute vec2 aQ;varying vec2 vUv;void main(){vUv=aQ*0.5+0.5;gl_Position=vec4(aQ,0.0,1.0);}`;
+
+const FS_SCENE = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uGrid;uniform vec4 uView;uniform sampler2D uStatic;
+uniform float uT,uCell,uWind;
+uniform float uLeaf,uHue,uBloom,uSnowG,uSnowB,uLitter,uFlowers,uRays,uMist,uGlitter,uDapple,uAutumn;
+uniform vec3 uSkyTop,uSkyHor,uSunCol,uWaterFar,uWaterNear,uGrassD,uGrassL,uTreeCol,uHill,uWood;
+uniform vec3 uCharLight,uOTop,uOLeg,uATop,uASkirt,uScarfO,uScarfA,uShoeA;
+uniform float uScarf,uBlanket,uLean,uArm,uAng,uBr1,uBr2,uFeet,uGlow54,uOCoat;
+uniform vec2 uPivot;uniform float uRope;
+uniform vec2 uKB;uniform vec3 uKO,uKA;
+const float HOR=0.445;
+const vec2 SUN=vec2(0.17,0.02);
+const float XO=-0.046;
+const float XA=0.045;
+float h12(vec2 p){vec3 p3=fract(vec3(p.xyx)*0.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);float a=h12(i),b=h12(i+vec2(1.0,0.0)),c=h12(i+vec2(0.0,1.0)),d=h12(i+vec2(1.0,1.0));return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+float fbm(vec2 p){float s=0.0,a=0.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=0.5;}return s;}
+float ss(float a,float b,float x){return smoothstep(a,b,x);}
+vec3 ramp3(vec3 a,vec3 b,vec3 c,float t){t=clamp(t,0.0,1.0);return t<0.5?mix(a,b,t*2.0):mix(b,c,t*2.0-1.0);}
+float sdSeg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0);return length(pa-ba*h);}
+float smin(float a,float b,float k){float h=clamp(0.5+0.5*(b-a)/k,0.0,1.0);return mix(b,a,h)-k*h*(1.0-h);}
+float sdEl(vec2 p,vec2 r){return (length(p/r)-1.0)*min(r.x,r.y);}
+vec2 rot(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}
+float shoreY(float x){return 0.668+0.005*sin(x*37.0)+0.008*(vn(vec2(x*22.0,3.1))-0.5);}
+float treeY(float x){return 0.408-0.024*fbm(vec2(x*13.0,2.0))-0.010*vn(vec2(x*70.0,5.0));}
+float mtnY(float x){return 0.338-0.075*exp(-pow((x-0.33)*3.2,2.0))-0.03*fbm(vec2(x*4.0,7.0));}
+vec3 leafRamp(float h,float b){
+  h=clamp(h,0.0,3.0);
+  vec3 a=ramp3(vec3(0.10,0.27,0.07),vec3(0.46,0.75,0.24),vec3(0.86,0.97,0.60),b);
+  vec3 s=ramp3(vec3(0.03,0.18,0.05),vec3(0.27,0.60,0.12),vec3(0.80,0.94,0.36),b);
+  vec3 o=ramp3(vec3(0.30,0.07,0.02),vec3(0.90,0.42,0.07),vec3(1.00,0.82,0.38),b);
+  vec3 r=ramp3(vec3(0.22,0.04,0.03),vec3(0.74,0.18,0.06),vec3(0.99,0.56,0.27),b);
+  return h<1.0?mix(a,s,h):(h<2.0?mix(s,o,h-1.0):mix(o,r,h-2.0));
+}
+float CELL;
+const float CS=1.32;
+float cov(float sd){float a=CELL*0.42;return 1.0-smoothstep(-a,a,sd);}
+vec3 cloth(vec3 base,vec2 c,float x0,float hw,float sd){
+  float u=(c.x-x0)/hw;
+  float l=clamp(0.58-0.42*u,0.0,1.0);
+  float fold=vn(vec2(c.x*170.0,c.y*55.0));
+  vec3 k=base*(0.52+0.58*l+0.2*(fold-0.5))*uCharLight;
+  k+=uSunCol*0.4*smoothstep(-0.007,0.0,sd)*l;
+  k*=1.0-0.4*smoothstep(-0.005,0.0,sd)*(1.0-l);
+  k*=0.78+0.22*smoothstep(0.004,-0.03,c.y);
+  return k;
+}
+vec3 skin(float l){return vec3(0.82,0.62,0.49)*(0.62+0.45*l)*uCharLight;}
+float torsoSD(vec2 c,float x0,float shY,float shHW,float wHW,float lean){
+  float t=clamp(c.y/shY,0.0,1.0);
+  float hw=mix(wHW,shHW,smoothstep(0.35,1.0,t));
+  float xc=x0-lean*0.008*t;
+  float box=max(abs(c.x-xc)-hw,max(shY+0.012-c.y,c.y-0.004));
+  float sh=sdSeg(c,vec2(xc-shHW+0.011,shY+0.012),vec2(xc+shHW-0.011,shY+0.012))-0.012;
+  return smin(box,sh,0.012);
+}
+float rowBits(float d,float y){
+  if(d<4.5) return y<0.5?5.0:(y<1.5?5.0:(y<2.5?7.0:1.0));
+  return y<0.5?7.0:(y<1.5?4.0:(y<2.5?7.0:(y<3.5?1.0:7.0)));
+}
+float glyph54(float gx,float gy){
+  if(gx>2.5&&gx<3.5) return 0.0;
+  float d=gx<3.0?5.0:4.0;float x=gx<3.0?gx:gx-4.0;
+  return mod(floor(rowBits(d,gy)/pow(2.0,2.0-x)),2.0);
+}
+vec3 drawSwing(vec2 c,vec3 col,float hc,float hc2){
+  float T=uT;
+  c/=CS;CELL=uCell/CS;
+  if(c.x>-0.165&&c.x<0.165&&c.y>-0.2&&c.y<0.11){
+    // blanket over their laps (winter)
+    if(uBlanket>0.01){
+      float drape=0.016+0.046*uBlanket*(0.75+0.25*cos((c.x+0.001)*28.0));
+      float bot=drape+0.0025*sin(c.x*120.0+T*0.8);
+      float hwB=0.094-0.012*ss(0.03,0.07,c.y);
+      float sdB=max(abs(c.x+0.001)-hwB,max(0.014-c.y,c.y-bot));
+      float k=cov(sdB);
+      if(k>0.0){
+        float folds=0.8+0.2*sin(c.x*135.0+sin(c.y*60.0)*0.6);
+        vec3 bc=vec3(0.78,0.61,0.44)*folds;
+        float band=exp(-pow((c.y-(bot-0.007))/0.0022,2.0));
+        bc=mix(bc,vec3(0.55,0.16,0.18),band*0.8);
+        bc*=(1.0-0.28*ss(0.02,0.07,c.y))*uCharLight;
+        col=mix(col,bc,k);
+      }
+      float fr=step(0.5,fract(c.x*230.0))*step(bot,c.y)*step(c.y,bot+0.004)*step(abs(c.x+0.001),hwB-0.003);
+      col=mix(col,vec3(0.74,0.58,0.42)*uCharLight*0.85,fr*0.8*step(0.01,uBlanket));
+    }
+    // Osama: legs and shoes
+    float fk=uFeet;
+    vec2 o1=vec2(XO-0.018+fk*0.5,0.074),o2=vec2(XO+0.017-fk*0.35,0.072);
+    float sdL1=sdSeg(c,vec2(XO-0.018,0.016),o1)-0.0102,sdL2=sdSeg(c,vec2(XO+0.017,0.016),o2)-0.0102;
+    col=mix(col,cloth(uOLeg,c,XO-0.018,0.012,sdL1),cov(sdL1));
+    col=mix(col,cloth(uOLeg,c,XO+0.017,0.012,sdL2),cov(sdL2));
+    float sdSh=min(sdEl(c-o1-vec2(0.0,0.006),vec2(0.0112,0.0062)),sdEl(c-o2-vec2(0.0,0.006),vec2(0.0112,0.0062)));
+    vec3 shoe=vec3(0.13,0.08,0.05)*uCharLight;
+    shoe*=0.75+0.7*exp(-pow((c.y-o1.y-0.0035)/0.002,2.0));
+    col=mix(col,shoe,cov(sdSh));
+    // Amal: dress hem, ankles and shoes
+    float hem=0.062+0.003*sin(c.x*300.0+T*1.2);
+    float sdSk=max(abs(c.x-XA)-(0.027+0.07*(c.y-0.016)),max(0.014-c.y,c.y-hem));
+    col=mix(col,cloth(uASkirt,c,XA,0.03,sdSk),cov(sdSk));
+    vec2 a1=vec2(XA-0.010-fk*0.4,0.071),a2=vec2(XA+0.010+fk*0.45,0.072);
+    float sdAn=min(sdSeg(c,vec2(XA-0.010,0.055),a1),sdSeg(c,vec2(XA+0.010,0.055),a2))-0.0052;
+    col=mix(col,skin(0.6),cov(sdAn));
+    float sdAs=min(sdEl(c-a1-vec2(0.0,0.004),vec2(0.0078,0.0048)),sdEl(c-a2-vec2(0.0,0.004),vec2(0.0078,0.0048)));
+    col=mix(col,uShoeA*uCharLight,cov(sdAs));
+
+    // Osama: a young man's back - broad shoulders, upright, tailored clothes
+    float shO=-0.104+uBr1;
+    float coat=uOCoat;
+    float tO=clamp(c.y/shO,0.0,1.0);
+    float XU=XO+uKB.x;
+    float dxO=c.x-(XO+uKB.x*tO);
+    float hwO=mix(0.034,0.047+0.002*coat,ss(0.2,0.8,tO));
+    float topO=shO-0.003+0.013*ss(0.011,0.046,abs(dxO));
+    float sdO=max(abs(dxO)-hwO,max(topO-c.y,c.y-0.004));
+    float delt=min(sdEl(c-vec2(XU-0.041,shO+0.017),vec2(0.0125,0.0145)),sdEl(c-vec2(XU+0.041,shO+0.017),vec2(0.0125,0.0145)));
+    sdO=smin(sdO,delt,0.006);
+    float sdOA=min(sdSeg(c,vec2(XU-0.045,shO+0.02),vec2(XO+uKB.x*0.5-0.049,shO+0.05)),sdSeg(c,vec2(XO+uKB.x*0.5-0.049,shO+0.05),vec2(XO-0.047,shO+0.078)))-0.0112;
+    col=mix(col,cloth(uOTop,c,XO-0.036,0.022,sdOA)*0.88,cov(sdOA));
+    vec3 ok=cloth(uOTop,c,XO+uKB.x*tO,0.05,sdO);
+    float blades=exp(-pow((c.y-shO-0.030)/0.013,2.0))*exp(-pow((abs(dxO)-0.019)/0.010,2.0));
+    ok+=uOTop*0.34*blades*uCharLight*(dxO<0.0?1.0:0.6);
+    ok*=1.0-0.16*exp(-pow(dxO/0.0035,2.0))*ss(shO+0.012,-0.006,c.y);
+    float yoke=exp(-pow((c.y-(shO+0.021+0.004*abs(dxO)/0.04))/0.0012,2.0))*(1.0-coat);
+    ok*=1.0-0.22*yoke;
+    ok*=1.0-0.22*coat*exp(-pow(dxO/0.0016,2.0))*ss(shO+0.01,shO+0.03,c.y);
+    ok*=1.0-0.12*exp(-pow((abs(dxO)-0.032)/0.002,2.0))*ss(shO+0.03,shO+0.005,c.y);
+    col=mix(col,ok,cov(sdO));
+    // neck, collar and scarf
+    vec2 hO=vec2(XU+0.002*uLean,shO-0.0345)+uKO.xy;
+    float sdN=sdSeg(c,vec2(XU+0.001*uLean,shO+0.004),vec2(XU+0.002*uLean,shO-0.02)+uKO.xy*0.7)-0.0098;
+    col=mix(col,skin(0.45)*(0.7+0.3*ss(shO-0.002,shO-0.02,c.y)),cov(sdN));
+    float colH=mix(0.0065,0.011,coat);
+    vec2 cc=c-vec2(XU+0.0015*uLean,shO-colH*0.5+0.001);
+    vec2 cd=abs(cc)-vec2(0.0118+0.002*coat,colH*0.5+0.002);
+    float sdCol=length(max(cd,0.0))+min(max(cd.x,cd.y),0.0)-0.0015;
+    vec3 colc=uOTop*mix(1.18,0.85,coat)*uCharLight*(0.85+0.35*ss(0.0,-colH*0.5,cc.y));
+    colc+=uSunCol*0.18*exp(-pow((cc.y+colH*0.5+0.001)/0.0012,2.0));
+    col=mix(col,colc,cov(sdCol));
+    if(uScarf>0.01){float sdS=sdSeg(c,vec2(XU-0.019,shO+0.004),vec2(XU+0.019,shO+0.004))-0.0088*uScarf;
+      col=mix(col,uScarfO*(0.72+0.3*step(0.5,fract((c.x+c.y)*260.0)))*uCharLight,cov(sdS));}
+    // head: ears, nape, then a short, tidy cut - tapered sides, neat top
+    vec2 hl=rot(c-hO,-0.07*uLean-uKO.z);
+    float sdE=min(sdEl(hl-vec2(-0.0178,0.0045),vec2(0.0028,0.0055)),sdEl(hl-vec2(0.0178,0.0045),vec2(0.0028,0.0055)));
+    col=mix(col,skin(hl.x<0.0?0.5:0.28)*0.92,cov(sdE));
+    float sdHd=sdEl(hl-vec2(0.0,0.001),vec2(0.0174,0.0215));
+    float lsO=clamp(0.62-0.5*hl.x/0.017,0.0,1.0);
+    col=mix(col,skin(lsO)*0.9,cov(sdHd));
+    vec2 hq=hl-vec2(0.0,-0.0015);
+    float fh=pow(abs(hq.x)/0.0183,2.4)+pow(abs(hq.y)/0.0226,hq.y<0.0?3.2:2.0)-1.0;
+    float nape=0.0128-0.0058*ss(0.0075,0.0165,abs(hl.x));
+    float sdHr=max(fh*0.0075,hl.y-nape);
+    float kHr=cov(sdHr);
+    if(kHr>0.0){
+      float ax=abs(hl.x);
+      float side=ss(0.0095,0.0168,ax)*ss(-0.008,0.006,hl.y);
+      float back=ss(0.002,nape,hl.y);
+      float fadeA=clamp(max(side*0.85,back*0.75),0.0,1.0);
+      vec3 hb=vec3(0.026,0.024,0.027);
+      float comb=pow(0.5+0.5*sin(hl.x*1150.0+hl.y*180.0+sin(hl.y*400.0)*0.8),5.0);
+      vec3 hk=hb+vec3(0.22,0.21,0.23)*comb*(1.0-fadeA)*0.75*lsO*uCharLight;
+      float crownO=exp(-pow((hl.y+0.0145)/0.0045,2.0))*ss(0.017,0.0,ax);
+      hk+=vec3(0.30,0.28,0.30)*0.45*crownO*uCharLight*(0.6+0.4*lsO);
+      vec3 stub=mix(hb,skin(0.35)*0.55,0.6);
+      hk=mix(hk,stub,fadeA*0.72);
+      hk+=uSunCol*0.32*smoothstep(-0.004,0.0,sdHr)*lsO;
+      col=mix(col,hk,kHr);
+    }
+
+    // Amal: back, arms, scarf
+    float shA=-0.083+uBr2;
+    float L=uLean;
+    float LB=L+uKB.y/0.008;
+    float sdA=torsoSD(c,XA,shA,0.032,0.027,LB);
+    float sdAA=sdSeg(c,vec2(XA+0.031-LB*0.008,shA+0.014),vec2(XA+0.036,shA+0.06))-0.0084;
+    vec2 hand0=vec2(-0.002,-0.010);
+    vec2 aE=vec2(XA-0.038-uKB.y*0.6,shA+0.05);
+    vec2 aH=mix(hand0,vec2(XA-0.024,-0.004),uArm);
+    float sdAI=min(sdSeg(c,vec2(XA-0.03-LB*0.008,shA+0.014),aE),sdSeg(c,aE,aH))-0.0084;
+    col=mix(col,cloth(uATop,c,XA,0.034,sdA),cov(sdA));
+    col=mix(col,cloth(uATop,c,XA+0.02,0.03,sdAA)*0.93,cov(sdAA));
+    col=mix(col,cloth(uATop,c,XA-0.02,0.03,sdAI)*0.9,cov(sdAI));
+    if(uScarf>0.01){float sdSA=sdSeg(c,vec2(XA-0.02-L*0.01-uKB.y,shA+0.002),vec2(XA+0.02-L*0.006-uKB.y,shA+0.002))-0.0088*uScarf;
+      col=mix(col,uScarfA*(0.75+0.3*step(0.5,fract((c.x-c.y)*260.0)))*uCharLight,cov(sdSA));}
+    // Amal: head and long wavy black hair
+    vec2 hA=vec2(XA-L*0.024,shA-0.031+L*0.007)+uKA.xy;
+    vec2 hla=rot(c-hA,0.30*L+uKA.z);
+    float yEnd=shA+0.076+0.003*sin(T*0.7);
+    float tt=ss(hA.y,hA.y+0.06,c.y);
+    float bodyX=XA-LB*0.008*clamp(c.y/shA,0.0,1.0);
+    float sway=uWind*0.0048*sin(T*0.9+c.y*45.0)*ss(hA.y,yEnd,c.y)+0.0015*sin(T*1.7+c.y*90.0)*ss(hA.y+0.02,yEnd,c.y);
+    float hx=mix(hA.x,bodyX,tt)+sway;
+    float hw=0.0182+0.0115*ss(hA.y-0.004,hA.y+0.05,c.y)-0.006*ss(yEnd-0.032,yEnd,c.y)+0.0021*sin(c.y*260.0+T*1.3);
+    float tip=yEnd+0.010*(vn(vec2(c.x*420.0,2.0))-0.5)+0.0035*sin(c.x*160.0+T);
+    float sdHB=max(abs(c.x-hx)-hw,max(hA.y-c.y,c.y-tip));
+    float sdHA=sdEl(hla,vec2(0.0168,0.0205));
+    float sdHair=min(sdHB,sdHA-0.0008);
+    float kh=cov(sdHair);
+    if(kh>0.0){
+      float u=clamp((c.x-hx)/hw,-1.0,1.0);
+      float strands=sin(u*30.0+sin(c.y*140.0+u*2.5)*2.4+c.y*40.0);
+      float s1=pow(0.5+0.5*strands,6.0);
+      float wave=pow(0.5+0.5*sin(c.y*190.0-abs(u)*2.2+T*0.5),8.0);
+      float lsa=clamp(0.62-0.5*u,0.0,1.0);
+      vec3 hb=vec3(0.028,0.024,0.03);
+      vec3 hi=mix(vec3(0.46,0.37,0.34),vec3(0.42,0.47,0.6),uSnowB);
+      vec3 hcol=hb+hi*(0.24*s1*lsa+0.52*wave*(0.35+0.65*lsa))*uCharLight;
+      float crown=exp(-pow((hla.y+0.012)/0.0045,2.0))*ss(0.017,0.0,abs(hla.x));
+      hcol+=hi*0.4*crown*uCharLight;
+      hcol+=uSunCol*0.38*smoothstep(-0.005,0.0,sdHair)*lsa;
+      hcol+=vec3(0.5,0.42,0.4)*0.25*step(0.985,h12(floor(c*900.0)+floor(T*3.0)))*lsa;
+      col=mix(col,hcol,kh);
+    }
+    // Osama's right arm: around her shoulders, or down to hold her hand
+    vec2 S=vec2(XU+0.044,shO+0.020);
+    float XS=XA-uKB.y;
+    vec2 E=mix(vec2(XO+0.052,shO+0.068),vec2(XS-0.022,shA+0.017),uArm);
+    vec2 Wr=mix(hand0+vec2(-0.002,-0.008),vec2(XS+0.021,shA+0.009),uArm);
+    vec2 Hh=mix(hand0,vec2(XS+0.030,shA+0.013),uArm);
+    float sdArm=min(sdSeg(c,S,E)-0.0108,sdSeg(c,E,Wr)-0.0094);
+    vec2 cs=c-vec2(0.0,0.0045);
+    float sdArmSh=min(sdSeg(cs,S,E)-0.0108,sdSeg(cs,E,Wr)-0.0094);
+    col*=1.0-0.36*cov(sdArmSh)*uArm;
+    vec3 ac=cloth(uOTop,c,mix(XO+0.03,XA,uArm),0.06,sdArm);
+    ac*=1.0-0.2*exp(-pow(length(c-E)/0.006,2.0))*uArm;
+    col=mix(col,ac,cov(sdArm));
+    float sdCuff=sdSeg(c,Wr,Wr+normalize(Wr-E+vec2(0.0001))*0.003)-0.0097;
+    col=mix(col,uOTop*mix(1.45,0.85,coat)*uCharLight,cov(sdCuff));
+    float sdHand=min(sdEl(c-Hh,vec2(0.0078,0.0068)),sdSeg(c,Hh+vec2(0.003,0.002),Hh+vec2(0.005,0.0085))-0.0022);
+    col=mix(col,skin(0.72),cov(sdHand));
+    if(uArm<0.8){float sdH2=sdEl(c-hand0-vec2(0.003,0.004),vec2(0.0075,0.006));col=mix(col,skin(0.45),cov(sdH2)*(1.0-uArm));}
+
+    // the wooden seat, with 54 carved into its back edge
+    vec2 dd=abs(c-vec2(0.0,0.011))-vec2(0.120,0.0145);
+    float sdSeat=length(max(dd,0.0))+min(max(dd.x,dd.y),0.0)-0.003;
+    float ks=cov(sdSeat);
+    if(ks>0.0){
+      float grain=vn(vec2(c.x*55.0,c.y*900.0));
+      vec3 wc=vec3(0.52,0.35,0.21)*(0.74+0.38*grain);
+      if(c.y<0.0) wc=wc*1.3+uSunCol*0.15;
+      wc*=1.0-0.35*ss(0.012,0.026,c.y);
+      float px=CELL*0.95;
+      vec2 g=(c-vec2(-3.5*px,0.004))/px;
+      if(g.x>=0.0&&g.x<7.0&&g.y>=0.0&&g.y<5.0){
+        if(glyph54(floor(g.x),floor(g.y))>0.5) wc=vec3(0.16,0.085,0.045)+uGlow54*vec3(0.75,0.36,0.16);
+      }
+      col=mix(col,wc*uCharLight,ks);
+    }
+    if(uSnowB>0.01&&abs(c.x)>0.076&&abs(c.x)<0.122&&c.y>-0.011&&c.y<-0.003&&hc<uSnowB*0.95) col=vec3(0.9,0.93,0.98);
+  }
+  // ropes
+  for(int i=0;i<2;i++){
+    float rx=i==0?-0.114:0.114;
+    float dr=abs(c.x-rx);
+    if(c.y>-uRope/CS&&c.y<0.03&&dr<0.006){
+      float k=1.0-smoothstep(0.0018,0.0018+CELL*0.5,dr);
+      float tw=0.72+0.38*step(0.5,fract(c.y*230.0+(c.x-rx)*300.0));
+      col=mix(col,vec3(0.82,0.70,0.52)*tw*uCharLight,k);
+    }
+    float kn=cov(sdEl(c-vec2(rx,0.031),vec2(0.005,0.0045)));
+    col=mix(col,vec3(0.72,0.60,0.43)*uCharLight,kn);
+  }
+  return col;
+}
+void main(){
+  vec2 fc=gl_FragCoord.xy;
+  vec2 p=vec2(uView.x+fc.x/uGrid.x*uView.z,uView.y+(1.0-fc.y/uGrid.y)*uView.w);
+  vec2 cid=floor(fc);
+  float hc=h12(cid*1.37+11.0),hc2=h12(cid*0.71+3.1),hc3=h12(cid+77.7);
+  float T=uT;
+  // sky
+  float sy=clamp((p.y+0.25)/(HOR+0.25),0.0,1.0);
+  vec3 col=mix(uSkyTop,uSkyHor,pow(sy,1.4));
+  float sd=length(p-SUN);
+  col+=uSunCol*(0.38*exp(-sd*10.0)+0.16*exp(-sd*3.0));
+  float cl=fbm(p*vec2(4.0,11.0)+vec2(T*0.006,0.0));
+  col=mix(col,min(col*1.08+0.05,vec3(1.0)),ss(0.55,0.8,cl)*0.45);
+  // misty mountain and far treeline
+  float my=mtnY(p.x);
+  if(p.y>my){float hz=ss(my,my+0.12,p.y);vec3 m=mix(uHill*1.08,mix(uHill,uSkyHor,0.45),hz);float rg=fbm(vec2(p.x*26.0+p.y*14.0,p.y*40.0));m*=0.82+0.3*rg;m=mix(m,m*1.15,ss(0.004,0.0,p.y-my-0.002));col=mix(col,m,0.88);}
+  float ty=treeY(p.x);
+  if(p.y>ty&&p.y<HOR){
+    vec3 t=uTreeCol*(0.65+0.6*vn(p*vec2(160.0,110.0)));
+    if(hc<uAutumn*0.35) t=mix(t,vec3(0.85,0.42,0.12),0.6);
+    if(hc2<uSnowB*0.18) t=mix(t,vec3(0.85,0.88,0.94),0.6);
+    col=t;
+  }
+  float sh=shoreY(p.x);
+  if(p.y>=HOR&&p.y<sh){
+    // lake
+    float wt=(p.y-HOR)/max(sh-HOR,0.01);
+    vec3 w=mix(uWaterFar,uWaterNear,ss(0.0,1.0,wt));
+    float my2=2.0*HOR-p.y;
+    float rx=p.x+0.004*sin(p.y*420.0+T*1.6)+0.002*sin(p.y*900.0-T*2.3);
+    if(my2>treeY(rx)) w=mix(w,uTreeCol*0.75,0.55*(1.0-ss(0.0,0.6,wt)));
+    else if(my2>mtnY(rx)) w=mix(w,uHill,0.2*(1.0-wt));
+    float rip=sin(p.y*820.0+fbm(vec2(p.x*9.0,p.y*42.0-T*0.25))*9.0+T*1.4);
+    float rip2=sin(p.y*1500.0-p.x*40.0+fbm(vec2(p.x*20.0+T*0.1,p.y*80.0))*6.0-T*2.1);
+    w*=0.93+0.06*rip+0.03*rip2;
+    float colm=exp(-pow((p.x-SUN.x-0.06)*5.0,2.0));
+    w+=uSunCol*0.28*colm*ss(0.55,1.0,rip)*uGlitter;
+    float slot=floor(T*6.0+hc*6.0);
+    float sp=h12(cid+slot*13.17);
+    if(sp>1.0-(0.012+0.09*colm)*uGlitter) w=mix(w,vec3(1.0,1.0,0.97),0.85);
+    if(hc3<uAutumn*uLitter*0.035*wt) w=mix(w,leafRamp(2.2,0.5),0.8);
+    w=mix(w,w*1.15+0.03,ss(0.85,1.0,wt)*0.5);
+    col=w;
+  } else if(p.y>=sh){
+    // meadow
+    float n=fbm(p*vec2(34.0,58.0));
+    float blades=vn(vec2(p.x*420.0,p.y*90.0));
+    vec3 g=mix(uGrassD,uGrassL,clamp(n*1.25-0.15+blades*0.25+hc*0.15,0.0,1.0));
+    float shd=fbm(p*vec2(4.5,8.0)+vec2(T*0.012*uWind,3.0));
+    float shm=ss(0.44,0.58,shd)*uDapple;
+    g*=1.0-0.58*shm;
+    g+=uSunCol*0.1*(1.0-shm);
+    g=mix(g,uGrassL*1.15,ss(0.006,0.0,p.y-sh)*0.6);
+    float sa=sin(uAng);
+    vec2 so=vec2(uPivot.x-sa*uRope+0.025,0.835);
+    float e=length((p-so)/vec2(0.18,0.016));
+    g*=1.0-0.42*ss(1.0,0.35,e)*(0.4+uRays*0.6);
+    if(hc2<uFlowers*0.045){vec3 fcl=hc3<0.33?vec3(1.0,0.70,0.82):(hc3<0.66?vec3(1.0,0.97,0.95):vec3(1.0,0.88,0.35));g=fcl*(0.8+0.25*(1.0-shm));}
+    float lt=uLitter*ss(0.35,0.65,fbm(p*vec2(10.0,16.0)+5.0)+0.15);
+    if(hc3<lt*0.8) g=leafRamp(2.0+hc2,0.35+0.5*hc)*(1.0-0.35*shm);
+    float sn=uSnowG*1.2-(fbm(p*vec2(12.0,22.0)+9.0)*0.65+hc*0.35);
+    if(sn>0.0){vec3 s=vec3(0.86,0.9,0.97)*(0.92+0.08*hc2)*(1.0-0.22*shm);if(hc3>0.994) s=vec3(1.0);g=mix(g,s,ss(0.0,0.06,sn));}
+    col=g;
+  }
+  // mist over the water
+  col=mix(col,mix(uSkyHor,vec3(0.92),0.3),uMist*0.55*exp(-abs(p.y-HOR-0.008)*32.0));
+  vec2 suv=(p-uView.xy)/uView.zw;
+  // trunk and branches
+  float wood=texture2D(uStatic,suv).r;
+  if(wood>0.05){
+    vec2 px1=vec2(uCell/uView.z,uCell/uView.w);
+    float wUL=texture2D(uStatic,suv+vec2(-1.2,-1.2)*px1).r;
+    float wUp=texture2D(uStatic,suv+vec2(0.0,-1.1)*px1).r;
+    float bark=fbm(vec2(p.x*150.0,p.y*22.0));
+    vec3 wc=uWood*(0.55+0.8*bark);
+    wc+=uSunCol*0.45*clamp(wood-wUL,0.0,1.0);
+    if(clamp(wood-wUp,0.0,1.0)>0.25&&hc<uSnowB) wc=vec3(0.88,0.91,0.97)*(0.85+0.15*hc2);
+    col=mix(col,wc,ss(0.3,0.65,wood));
+  }
+  // willow fronds
+  float fsw=uWind*0.011*sin(T*1.05+p.x*13.0)*ss(0.12,0.55,p.y)+0.003*sin(T*2.3+p.y*30.0)*ss(0.2,0.55,p.y);
+  vec4 sf=texture2D(uStatic,suv-vec2(fsw/uView.z,0.0));
+  float fl=sf.g*(0.55+0.7*vn(vec2(p.x*260.0,p.y*90.0)+vec2(0.0,T*0.2)));
+  if(fl>0.55&&hc2<uLeaf*1.02){
+    float b=0.45+0.5*vn(vec2(p.x*300.0,p.y*120.0))+0.2*exp(-length(p-SUN)*2.0);
+    float hh=uHue+(hc-0.5)*0.9*min(1.0,abs(uHue-1.0)*4.0);
+    vec3 lc=leafRamp(hh,b);
+    if(hc3<uBloom*0.25) lc=hc<0.5?vec3(1.0,0.76,0.86):vec3(1.0,0.96,0.97);
+    col=lc;
+  } else if(sf.b>0.45){
+    col=mix(col,uWood*2.2+vec3(0.06,0.05,0.03),0.75*sf.b);
+  }
+  // swing, ropes, Osama and Amal
+  vec2 d=p-uPivot;float ca=cos(uAng),sa2=sin(uAng);
+  vec2 q=vec2(ca*d.x+sa2*d.y,-sa2*d.x+ca*d.y);
+  col=drawSwing(q-vec2(0.0,uRope),col,hc,hc2);
+  // canopy
+  vec2 cp=p+vec2(uWind*0.0045*sin(T*0.7+p.y*21.0),uWind*0.0025*cos(T*0.9+p.x*17.0));
+  float dens=texture2D(uStatic,(cp-uView.xy)/uView.zw).a;
+  if(dens>0.02){
+    float F=fbm(cp*vec2(22.0,28.0)+vec2(T*0.012*uWind,0.0));
+    float m=dens*(0.5+F);
+    if(m>0.52&&hc<uLeaf*(0.8+0.35*dens)){
+      float sunw=exp(-length(p-SUN)*2.6);
+      float clump=fbm(cp*vec2(75.0,85.0)+vec2(3.1,T*0.03*uWind));
+      float edge=1.0-ss(0.55,1.05,m);
+      float b=0.04+0.6*ss(0.32,0.78,clump)+0.28*edge+0.28*sunw-0.12*ss(0.9,1.3,m);
+      b+=0.28*step(0.975,h12(cid+floor(T*4.0+hc2*4.0)));
+      float hh=uHue+(hc2-0.5)*0.9*min(1.0,abs(uHue-1.0)*4.0);
+      vec3 lc=leafRamp(hh,b);
+      if(hc3<uBloom*0.32) lc=(hc2<0.55?vec3(1.0,0.72,0.84):vec3(1.0,0.95,0.97))*(0.85+0.3*b);
+      col=lc;
+    }
+  }
+  // sun rays
+  vec2 rd=p-SUN;float ra=atan(rd.x,rd.y);
+  float rays=pow(vn(vec2(ra*24.0,T*0.06)),3.0)*ss(0.02,0.25,length(rd))*exp(-length(rd)*1.5);
+  col+=uSunCol*rays*uRays*0.75*ss(0.82,0.35,p.y);
+  gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
+}`;
+
+const VS_PART = `attribute vec2 aP;attribute float aS;attribute vec4 aC;uniform vec4 uView;varying vec4 vC;
+void main(){vec2 n=(aP-uView.xy)/uView.zw;gl_Position=vec4(n.x*2.0-1.0,1.0-n.y*2.0,0.0,1.0);gl_PointSize=aS;vC=aC;}`;
+const FS_PART = `precision mediump float;varying vec4 vC;void main(){gl_FragColor=vC;}`;
+
+const FS_BLUR = `precision mediump float;uniform sampler2D uTex;uniform vec2 uDir;uniform float uTh;varying vec2 vUv;
+vec3 f(vec2 u){vec3 c=texture2D(uTex,u).rgb;return uTh>0.5?max(c-0.42,0.0)*1.7:c;}
+void main(){vec3 s=f(vUv)*0.227;s+=(f(vUv+uDir*1.385)+f(vUv-uDir*1.385))*0.316;s+=(f(vUv+uDir*3.23)+f(vUv-uDir*3.23))*0.07;gl_FragColor=vec4(s,1.0);}`;
+
+const FS_DOT = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D uScene,uBlur;uniform vec2 uGrid,uRes;uniform float uCellDev,uFade,uDim;uniform vec2 uDimC;
+void main(){
+  vec2 fc=gl_FragCoord.xy;
+  vec2 g=vec2(fc.x,uRes.y-fc.y)/uCellDev;
+  vec2 cell=floor(g);vec2 f=fract(g)-0.5;
+  vec2 uv=vec2((cell.x+0.5)/uGrid.x,1.0-(cell.y+0.5)/uGrid.y);
+  vec3 c=texture2D(uScene,uv).rgb;
+  vec3 b=texture2D(uBlur,vec2(g.x/uGrid.x,1.0-g.y/uGrid.y)).rgb;
+  float lum=dot(c,vec3(0.299,0.587,0.114));
+  float r=0.40+0.08*lum;
+  float aa=1.0/uCellDev;
+  float m=1.0-smoothstep(r-aa,r+aa,length(f));
+  vec3 col=c*m*1.06+c*0.05+b*0.34;
+  vec2 sv=fc/uRes;
+  col*=1.0-0.32*pow(length((sv-vec2(0.5,0.55))*vec2(1.0,0.8)),2.2);
+  col*=1.0-0.6*smoothstep(0.3,0.0,sv.y);
+  vec2 dv=(fc-uDimC)/uRes.y;
+  col*=1.0-uDim*0.62*exp(-dot(dv,dv)*7.0);
+  float rv=clamp((uFade*1.6-length((sv-vec2(0.5,0.42))*vec2(uRes.x/uRes.y,1.0)))*2.5,0.0,1.0);
+  gl_FragColor=vec4(col*rv,1.0);
+}`;
+
+const VS_OV = `attribute vec2 aP;attribute float aS;attribute vec4 aC;uniform vec2 uRes;uniform float uDpr;varying vec4 vC;
+uniform float uSz;void main(){vec2 c=aP/uRes*2.0-1.0;gl_Position=vec4(c.x,-c.y,0.0,1.0);gl_PointSize=aS*uDpr*uSz;vC=aC;}`;
+const FS_OV = `precision mediump float;varying vec4 vC;uniform float uSh;
+void main(){if(uSh>0.5){float e=length(gl_PointCoord-0.5)*2.0;if(e>1.0)discard;gl_FragColor=vec4(0.0,0.0,0.0,vC.a*0.32*(1.0-e*e));return;}float d=length(gl_PointCoord-0.5)*2.0;if(d>1.0)discard;float core=1.0-smoothstep(0.3,0.72,d);float glow=exp(-d*d*5.0)*0.3;gl_FragColor=vec4(vC.rgb*(core+glow)*vC.a,1.0);}`;
+
+function compile(vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name] = gl.getUniformLocation(p, info.name); }
+  return { p, u, a: n => gl.getAttribLocation(p, n) };
+}
+const P_SCENE = compile(VS_QUAD, FS_SCENE), P_PART = compile(VS_PART, FS_PART), P_BLUR = compile(VS_QUAD, FS_BLUR), P_DOT = compile(VS_QUAD, FS_DOT), P_OV = compile(VS_OV, FS_OV);
+
+const quad = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+function useQuad(P) {
+  for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i);
+  gl.useProgram(P.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+  const l = P.a('aQ'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+}
+function usePoints(P, buf) {
+  for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i);
+  gl.useProgram(P.p); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  const lay = [['aP', 2, 0], ['aS', 1, 2], ['aC', 4, 3]];
+  for (const [n, s, o] of lay) { const l = P.a(n); if (l < 0) continue; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, gl.FLOAT, false, 28, o * 4); }
+}
+const U = (P, n, ...v) => { const l = P.u[n]; if (l === undefined || l === null) return; if (v.length === 1) gl.uniform1f(l, v[0]); else if (v.length === 2) gl.uniform2f(l, v[0], v[1]); else if (v.length === 3) gl.uniform3f(l, v[0], v[1], v[2]); else gl.uniform4f(l, v[0], v[1], v[2], v[3]); };
+const U3 = (P, n, a) => U(P, n, a[0], a[1], a[2]);
+
+function makeTarget(w, h, linear) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  const f = linear ? gl.LINEAR : gl.NEAREST;
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { t, fb, w, h };
+}
+function freeTarget(o) { if (!o) return; gl.deleteTexture(o.t); gl.deleteFramebuffer(o.fb); }
+
+// ---------------------------------------------------------------- layout
+let W = 0, H = 0, dpr = 1, S = 1, cellCss = 3, cellDev = 3, quality = 1, maxDpr = 2;
+const view = { x: 0, y: 0, w: FW, h: 1 }, grid = { w: 1, h: 1 };
+let tScene = null, tBlurA = null, tBlurB = null, tStatic = null;
+
+function layout() {
+  W = Math.max(1, window.innerWidth); H = Math.max(1, window.innerHeight);
+  dpr = Math.min(maxDpr, window.devicePixelRatio || 1);
+  S = Math.min(W / FW, H);
+  cellCss = Math.max(2.4, S / (230 / quality));
+  grid.w = Math.ceil(W / cellCss); grid.h = Math.ceil(H / cellCss);
+  cellDev = cellCss * dpr;
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  view.x = FW / 2 - (W / S) / 2; view.y = 0.5 - (H / S) / 2;
+  view.w = grid.w * cellCss / S; view.h = grid.h * cellCss / S;
+  freeTarget(tScene); freeTarget(tBlurA); freeTarget(tBlurB);
+  tScene = makeTarget(grid.w, grid.h, false);
+  tBlurA = makeTarget(grid.w, grid.h, true);
+  tBlurB = makeTarget(grid.w, grid.h, true);
+  buildStatic();
+  buildTexts();
+  if (fx.active) fx.layout();
+}
+
+function buildStatic() {
+  const SW = grid.w * 2, SH = grid.h * 2, k = SW / view.w;
+  const cell = cellCss / S;
+  const mk = () => { const c = document.createElement('canvas'); c.width = SW; c.height = SH; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, SW, SH); g.setTransform(k, 0, 0, k, -view.x * k, -view.y * k); return g; };
+  const gw = mk(), ge = mk(), gs = mk(), ga = mk();
+  // wood
+  gw.fillStyle = '#fff'; gw.beginPath(); TREE.trunk.forEach((pt, i) => i ? gw.lineTo(pt[0], pt[1]) : gw.moveTo(pt[0], pt[1])); gw.closePath(); gw.fill();
+  gw.beginPath(); gw.moveTo(0.47, 0.74); gw.quadraticCurveTo(0.44, 0.765, 0.418, 0.772); gw.lineTo(0.47, 0.768); gw.fill();
+  gw.strokeStyle = '#fff'; gw.lineCap = 'round';
+  for (const s of TREE.segs) { gw.lineWidth = Math.max(s[4], cell * 0.55); gw.beginPath(); gw.moveTo(s[0], s[1]); gw.lineTo(s[2], s[3]); gw.stroke(); }
+  // fronds: thin strings and leafy envelope
+  ge.strokeStyle = gs.strokeStyle = '#fff'; ge.lineCap = gs.lineCap = 'round';
+  for (const f of TREE.fronds) {
+    const [x, y, len, ph] = f, n = 14;
+    let px = x, py = y;
+    for (let i = 1; i <= n; i++) {
+      const t = i / n, nx = x + 0.004 * Math.sin(t * 9 + ph) + 0.006 * t * t, ny = y + t * len;
+      gs.globalAlpha = 1; gs.lineWidth = cell * 0.5; gs.beginPath(); gs.moveTo(px, py); gs.lineTo(nx, ny); gs.stroke();
+      ge.globalAlpha = 1 - 0.7 * t; ge.lineWidth = 0.0065 + 0.002 * Math.sin(ph + t * 5); ge.beginPath(); ge.moveTo(px, py); ge.lineTo(nx, ny); ge.stroke();
+      px = nx; py = ny;
+    }
+  }
+  // foliage anchors
+  ga.globalCompositeOperation = 'lighter';
+  for (const a of TREE.anchors) {
+    const gr = ga.createRadialGradient(a[0], a[1], 0, a[0], a[1], a[2]);
+    gr.addColorStop(0, 'rgba(255,255,255,0.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    ga.fillStyle = gr; ga.beginPath(); ga.arc(a[0], a[1], a[2], 0, 6.2832); ga.fill();
+  }
+  const dw = gw.getImageData(0, 0, SW, SH).data, de = ge.getImageData(0, 0, SW, SH).data, ds = gs.getImageData(0, 0, SW, SH).data, da = ga.getImageData(0, 0, SW, SH).data;
+  const out = new Uint8Array(SW * SH * 4);
+  for (let i = 0; i < SW * SH; i++) { const j = i * 4; out[j] = dw[j]; out[j + 1] = de[j]; out[j + 2] = ds[j]; out[j + 3] = da[j]; }
+  if (!tStatic) tStatic = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tStatic);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SW, SH, 0, gl.RGBA, gl.UNSIGNED_BYTE, out);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+}
+
+// ---------------------------------------------------------------- seasons (s in [0,4): 0 spring, 1 summer, 2 autumn, 3 winter)
+const CYCLE = 92;
+const PAL = {
+  skyTop: [[0.62, 0.74, 0.88], [0.52, 0.78, 0.80], [0.78, 0.68, 0.52], [0.58, 0.64, 0.74]],
+  skyHor: [[0.94, 0.84, 0.86], [0.76, 0.90, 0.86], [0.98, 0.78, 0.55], [0.78, 0.82, 0.88]],
+  sun: [[0.55, 0.47, 0.41], [0.75, 0.71, 0.52], [0.72, 0.52, 0.27], [0.19, 0.2, 0.22]],
+  hill: [[0.52, 0.60, 0.72], [0.40, 0.60, 0.64], [0.62, 0.50, 0.44], [0.55, 0.60, 0.70]],
+  tree: [[0.20, 0.40, 0.25], [0.08, 0.27, 0.18], [0.42, 0.26, 0.10], [0.24, 0.27, 0.33]],
+  wFar: [[0.62, 0.78, 0.80], [0.42, 0.80, 0.80], [0.66, 0.66, 0.55], [0.48, 0.54, 0.62]],
+  wNear: [[0.12, 0.45, 0.52], [0.04, 0.48, 0.52], [0.12, 0.36, 0.38], [0.09, 0.16, 0.24]],
+  gD: [[0.16, 0.40, 0.10], [0.14, 0.36, 0.05], [0.42, 0.34, 0.08], [0.32, 0.30, 0.22]],
+  gL: [[0.55, 0.85, 0.28], [0.70, 0.92, 0.22], [0.98, 0.84, 0.32], [0.62, 0.58, 0.42]],
+  wood: [[0.13, 0.085, 0.06], [0.12, 0.08, 0.055], [0.13, 0.085, 0.06], [0.17, 0.13, 0.11]],
+  light: [[1.0, 0.95, 0.95], [1.06, 1.02, 0.92], [1.08, 0.92, 0.76], [0.84, 0.9, 1.02]],
+  oTop: [[0.11, 0.15, 0.25], [0.13, 0.14, 0.17], [0.21, 0.135, 0.085], [0.145, 0.15, 0.165]],
+  oLeg: [[0.10, 0.105, 0.13], [0.09, 0.095, 0.11], [0.11, 0.10, 0.095], [0.09, 0.09, 0.105]],
+  aTop: [[0.93, 0.74, 0.79], [0.96, 0.93, 0.88], [0.75, 0.52, 0.32], [0.91, 0.88, 0.83]],
+  aSkirt: [[0.87, 0.66, 0.71], [0.91, 0.88, 0.82], [0.46, 0.30, 0.22], [0.32, 0.29, 0.31]],
+  aShoe: [[0.92, 0.85, 0.82], [0.88, 0.78, 0.70], [0.32, 0.20, 0.13], [0.36, 0.24, 0.17]],
+};
+const NUM = { mist: [0.35, 0.15, 0.3, 0.85], glitter: [0.7, 1.0, 0.55, 0.25], rays: [0.55, 1.0, 0.6, 0.1] };
+function seasonWeights(s) {
+  const w = [0, 0, 0, 0]; let sum = 0;
+  for (let k = 0; k < 4; k++) { let d = s - (k + 0.5); d = ((d + 2) % 4 + 4) % 4 - 2; w[k] = 1 - ss(0.33, 0.67, Math.abs(d)); sum += w[k]; }
+  for (let k = 0; k < 4; k++) w[k] /= sum;
+  return w;
+}
+const blend = (arr, w) => { const o = [0, 0, 0]; for (let k = 0; k < 4; k++) for (let i = 0; i < 3; i++) o[i] += arr[k][i] * w[k]; return o; };
+const blendN = (arr, w) => arr[0] * w[0] + arr[1] * w[1] + arr[2] * w[2] + arr[3] * w[3];
+function seasonState(s, T) {
+  const w = seasonWeights(s);
+  const st = { w };
+  for (const k in PAL) st[k] = blend(PAL[k], w);
+  for (const k in NUM) st[k] = blendN(NUM[k], w);
+  st.leaf = s < 1 ? 0.08 + 0.92 * ss(0, 0.85, s) : s < 2 ? 1 : s < 3 ? 1 - 0.97 * ss(2.3, 2.95, s) : 0.03 * (1 - ss(3.0, 3.2, s)) + 0.08 * ss(3.7, 4.0, s);
+  st.hue = s < 1 ? ss(0.2, 1.0, s) : s < 2 ? 1 : s < 3 ? 1 + ss(2.0, 2.45, s) + 0.7 * ss(2.45, 2.9, s) : 2.7 * (1 - ss(3.3, 3.6, s));
+  st.bloom = s < 1.2 ? ss(0.15, 0.45, s) * (1 - ss(0.75, 1.1, s)) : 0;
+  st.snowG = s >= 3 ? ss(3.15, 3.5, s) : s < 0.4 ? 1 - ss(0.0, 0.3, s) : 0;
+  st.snowB = s >= 3 ? ss(3.2, 3.6, s) : s < 0.3 ? 1 - ss(0.0, 0.2, s) : 0;
+  st.snowfall = s >= 3 ? ss(3.02, 3.2, s) * (1 - ss(3.85, 3.98, s)) : 0;
+  st.litter = s >= 2 && s < 3 ? ss(2.4, 2.95, s) : s >= 3 ? 1 : s < 1 ? 1 - ss(0.15, 0.5, s) : 0;
+  st.flowers = s < 2 ? ss(0.25, 0.6, s) * (1 - ss(1.3, 2.0, s)) : 0;
+  st.autumn = s >= 2 && s < 3 ? ss(2.1, 2.5, s) : s >= 3 ? 1 - ss(3.0, 3.3, s) : 0;
+  st.leafFall = s >= 2 && s < 3.1 ? ss(2.25, 2.45, s) * (1 - ss(2.85, 3.05, s)) : 0;
+  st.firefly = w[1] + 0.45 * w[0];
+  st.butterfly = w[0] + 0.8 * w[1];
+  st.dapple = (w[0] * 0.7 + w[1] + w[2] * 0.8 + w[3] * 0.1) * Math.min(1, st.leaf * 1.4);
+  st.scarf = w[3] + 0.3 * w[2];
+  st.oCoat = w[2] * 0.75 + w[3];
+  st.blanket = ss(0.25, 0.75, w[3]);
+  const warm = w[2] + w[3];
+  st.lean = clamp(0.25 + 0.75 * warm + (w[0] + w[1]) * 0.7 * ss(0.2, 0.75, Math.sin(T * 0.11)), 0, 1);
+  st.arm = clamp(warm + (w[0] + w[1]) * ss(0.45, 0.9, Math.sin(T * 0.07 + 1.0)), 0, 1);
+  return st;
+}
+
+// ---------------------------------------------------------------- grid particles (leaves, petals, snow, fireflies, butterflies, dust)
+const MAXG = 1400;
+const gData = new Float32Array(MAXG * 7);
+const gBuf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, gBuf); gl.bufferData(gl.ARRAY_BUFFER, gData.byteLength, gl.DYNAMIC_DRAW);
+const falls = [];
+const motes = [], dust = [], flies = [];
+const rateAcc = { leaf: 0, petal: 0, snow: 0 };
+const shoreAt = x => 0.668 + 0.005 * Math.sin(x * 37);
+const LEAFCOLS = [[0.95, 0.45, 0.08], [0.88, 0.25, 0.06], [1.0, 0.72, 0.22], [0.7, 0.18, 0.06], [0.62, 0.36, 0.12], [0.85, 0.6, 0.15]];
+function spawnFall(kind, st) {
+  if (falls.length > 700) return;
+  const x0 = view.x - 0.05, x1 = view.x + view.w + 0.05;
+  const bottom = view.y + view.h;
+  let p;
+  if (kind === 2) {
+    const near = Math.random() < 0.35;
+    p = { k: 2, x: x0 + Math.random() * (x1 - x0), y: view.y - 0.02, vx: 0, vy: near ? 0.07 + Math.random() * 0.04 : 0.03 + Math.random() * 0.02, s: near && Math.random() < 0.15 ? 2 : 1, a: near ? 0.95 : 0.5, c: [0.95, 0.97, 1.0] };
+    p.end = 0.47 + Math.random() * (bottom - 0.47);
+  } else {
+    const x = Math.random() < 0.82 ? view.x + Math.random() * Math.max(0.1, Math.min(0.52, view.x + view.w) - view.x) : 0.6 + Math.random() * 0.6;
+    p = { k: kind, x, y: 0.02 + Math.random() * 0.3, vx: 0, vy: kind === 0 ? 0.03 + Math.random() * 0.03 : 0.018 + Math.random() * 0.018, s: 1, a: 1, c: kind === 0 ? (st.hue < 1.6 && Math.random() < 0.5 ? [0.85, 0.82, 0.2] : LEAFCOLS[Math.floor(Math.random() * LEAFCOLS.length)]) : (Math.random() < 0.6 ? [1.0, 0.74, 0.85] : [1.0, 0.96, 0.97]) };
+    p.end = p.y + 0.2 + Math.random() * (bottom - p.y - 0.2);
+  }
+  p.ph = Math.random() * 6.28; p.rest = 0; p.water = p.end < shoreAt(p.x);
+  falls.push(p);
+}
+for (let i = 0; i < 26; i++) motes.push({ x: 0.05 + Math.random() * 0.4, y: 0.4 + Math.random() * 0.25, vx: 0, vy: 0, ph: Math.random() * 6.28, tx: 0, ty: 0 });
+for (let i = 0; i < 30; i++) dust.push({ x: 0.08 + Math.random() * 0.4, y: 0.06 + Math.random() * 0.55, ph: Math.random() * 6.28, sp: 0.002 + Math.random() * 0.004 });
+for (let i = 0; i < 3; i++) flies.push({ cx: 0.05 + i * 0.16, cy: 0.58 + i * 0.05, ph: Math.random() * 6.28, col: [[0.98, 0.98, 0.94], [1.0, 0.9, 0.4], [0.72, 0.86, 1.0]][i] });
+const heart = { next: 18, t: -1, cx: 0.13, cy: 0.5 };
+
+function updateGrid(dt, T, st, wind) {
+  rateAcc.leaf += dt * (st.leafFall * 30 + st.w[1] * 0.25);
+  rateAcc.petal += dt * st.bloom * 9;
+  rateAcc.snow += dt * st.snowfall * 85;
+  while (rateAcc.leaf >= 1) { rateAcc.leaf--; spawnFall(0, st); }
+  while (rateAcc.petal >= 1) { rateAcc.petal--; spawnFall(1, st); }
+  while (rateAcc.snow >= 1) { rateAcc.snow--; spawnFall(2, st); }
+  for (let i = falls.length - 1; i >= 0; i--) {
+    const p = falls[i];
+    if (p.y < p.end) {
+      const sway = p.k === 2 ? 0.006 : p.k === 1 ? 0.03 : 0.018;
+      p.x += ((p.k === 1 ? 0.018 : 0.006) * wind + sway * Math.sin(T * (p.k === 2 ? 1.3 : 2.2) + p.ph)) * dt;
+      p.y += p.vy * dt * (p.k === 0 ? 0.75 + 0.25 * Math.sin(T * 3 + p.ph) : 1);
+    } else {
+      if (p.k === 2) { falls.splice(i, 1); continue; }
+      p.rest += dt;
+      if (p.water) p.x += 0.006 * dt;
+      p.a = 1 - ss(p.water ? 1.0 : 2.5, p.water ? 3.5 : 5, p.rest);
+      if (p.a <= 0) { falls.splice(i, 1); continue; }
+    }
+  }
+  // fireflies / motes, with a rare heart
+  heart.next -= dt;
+  if (heart.t < 0 && heart.next <= 0) { heart.t = 0; heart.next = 40 + Math.random() * 20; motes.forEach((m, i) => { const a = i / motes.length * 6.2832; const hx = 16 * Math.pow(Math.sin(a), 3), hy = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a); m.tx = heart.cx + hx * 0.0019; m.ty = heart.cy - hy * 0.0019; }); }
+  let hk = 0;
+  if (heart.t >= 0) { heart.t += dt; hk = ss(0, 2.4, heart.t) * (1 - ss(5.4, 7.0, heart.t)); if (heart.t > 7) heart.t = -1; }
+  for (const m of motes) {
+    m.vx += (Math.sin(T * 0.7 + m.ph * 3) * 0.004 - m.vx) * dt; m.vy += (Math.cos(T * 0.53 + m.ph * 5) * 0.003 - m.vy) * dt;
+    m.x += m.vx * dt; m.y += m.vy * dt;
+    if (m.x < -0.08) m.vx += 0.01 * dt; if (m.x > 0.5) m.vx -= 0.01 * dt; if (m.y < 0.36) m.vy += 0.01 * dt; if (m.y > 0.68) m.vy -= 0.01 * dt;
+    if (hk > 0) { m.x += (m.tx - m.x) * Math.min(1, dt * 2.2 * hk + 0.0); m.y += (m.ty - m.y) * Math.min(1, dt * 2.2 * hk); }
+  }
+  heart.k = hk;
+}
+
+function fillGrid(T, st) {
+  let n = 0;
+  const put = (x, y, s, r, g, b, a) => { if (n >= MAXG) return; const j = n * 7; gData[j] = x; gData[j + 1] = y; gData[j + 2] = s; gData[j + 3] = r; gData[j + 4] = g; gData[j + 5] = b; gData[j + 6] = a; n++; };
+  for (const p of falls) {
+    let br = 1;
+    if (p.k === 0) br = 0.75 + 0.35 * Math.sin(T * 6 + p.ph);
+    put(p.x, p.y, p.s, p.c[0] * br, p.c[1] * br, p.c[2] * br, p.a);
+  }
+  const bw = st.butterfly;
+  if (bw > 0.05) for (const f of flies) {
+    const x = f.cx + 0.09 * Math.sin(T * 0.23 + f.ph) + 0.03 * Math.sin(T * 0.9 + f.ph * 2), y = f.cy + 0.035 * Math.sin(T * 0.41 + f.ph) + 0.01 * Math.sin(T * 2.3 + f.ph);
+    const open = Math.sin(T * 15 + f.ph) > 0, cw = cellCss / S;
+    if (open) { put(x - cw * 0.5, y, 1, f.col[0], f.col[1], f.col[2], bw); put(x + cw * 0.5, y, 1, f.col[0], f.col[1], f.col[2], bw); }
+    else put(x, y, 1, f.col[0], f.col[1], f.col[2], bw);
+  }
+  const normalN = n;
+  const fw = Math.max(st.firefly, heart.k || 0);
+  const mc = mixv(mixv([1.0, 0.78, 0.4], [0.9, 1.0, 0.5], clamp(st.firefly * 1.5, 0, 1)), [0.85, 0.92, 1.0], st.w[3]);
+  for (const m of motes) {
+    const blink = (heart.k > 0.5) ? 0.9 + 0.1 * Math.sin(T * 4 + m.ph) : Math.pow(Math.max(0, Math.sin(T * 1.4 + m.ph * 7)), 2);
+    const a = (0.25 + 0.75 * fw) * blink * (0.35 + 0.65 * Math.max(fw, heart.k || 0));
+    if (a > 0.02) put(m.x, m.y, 1, mc[0], mc[1], mc[2], Math.min(1, a * 1.2));
+  }
+  for (const d of dust) {
+    const x = d.x + 0.02 * Math.sin(T * 0.2 + d.ph), y = d.y + 0.015 * Math.sin(T * 0.17 + d.ph * 2) - (T * d.sp) % 0.05;
+    const a = st.rays * 0.45 * (0.5 + 0.5 * Math.sin(T * 1.1 + d.ph * 4));
+    if (a > 0.02) put(x, y, 1, 1.0, 0.95, 0.8, a);
+  }
+  return [normalN, n];
+}
+
+// ---------------------------------------------------------------- overlay particles: words that gather from light
+const MAXO = 16000;
+const oData = new Float32Array(MAXO * 7);
+const oBuf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, oBuf); gl.bufferData(gl.ARRAY_BUFFER, oData.byteLength, gl.DYNAMIC_DRAW);
+let LANG = 'en';
+try { if (localStorage.getItem('tes-lang') === 'ar') LANG = 'ar'; } catch (e) {}
+const TXT = {
+  en: { title: 'Osama & Amal', sub1: 'Through every season, I choose you. ♡', sub2: ['No matter how the seasons change,', 'my heart will always find its home beside you.'], fx: "Through every season, it's always you. ♡", intro: 'For Amal', kiss: ["I'd kiss you in every season, love you in every lifetime,", 'and choose you every single time. ♡'], msg: 'In every season,<br>in every lifetime,<br>it’s you, Amal.<br>Always you. ♡' },
+  ar: { title: 'أسامة وأمل', sub1: 'في كلِّ فصلٍ.. أختاركِ أنتِ ♡', sub2: ['مهما تبدّلتِ الفصولُ،', 'سيظلُّ قلبي يهتدي إلى موطنِه بجوارِكِ'], fx: 'في كلِّ فصلٍ.. لا أحدَ سواكِ ♡', intro: 'إلى أمل', kiss: ['سأُقبّلُكِ في كلِّ فصلٍ، وأُحبُّكِ في كلِّ عُمرٍ،', 'وأختارُكِ في كلِّ مرّةٍ.. ♡'], msg: 'في كلِّ فصلٍ،<br>وفي كلِّ عُمرٍ،<br>هي أنتِ يا أمل..<br>أنتِ دائمًا وأبدًا ♡' },
+};
+const ARF = '"Noto Naskh Arabic","Geeza Pro","Damascus","Al Bayan","Arial",serif';
+const SCRIPT = '"Snell Roundhand","Segoe Script","Apple Chancery","Brush Script MT","Dancing Script",cursive';
+const SERIF = 'Georgia,"Times New Roman",serif';
+const tcv = document.createElement('canvas'), tctx = tcv.getContext('2d', { willReadFrequently: true });
+function sampleLine(text, font, cx, cy, step, color, out) {
+  const sc = 2;
+  tctx.font = font;
+  const w = tctx.measureText(text).width, fs = parseFloat(/([\d.]+)px/.exec(font)[1]);
+  const x0 = cx - w / 2 - fs * 0.4, y0 = cy - fs * 1.15, cw = Math.max(2, Math.ceil((w + fs * 0.8) * sc)), ch = Math.max(2, Math.ceil(fs * 1.7 * sc));
+  tcv.width = cw; tcv.height = ch;
+  tctx.setTransform(sc, 0, 0, sc, -x0 * sc, -y0 * sc);
+  tctx.font = font; tctx.textAlign = 'center'; tctx.textBaseline = 'alphabetic'; tctx.fillStyle = '#fff';
+  try { tctx.direction = /[\u0600-\u06FF]/.test(text) ? 'rtl' : 'ltr'; } catch (e) {}
+  tctx.fillText(text, cx, cy);
+  const d = tctx.getImageData(0, 0, cw, ch).data, st = step * sc;
+  for (let y = 0; y < ch; y += st) for (let x = 0; x < cw; x += st) {
+    const xi = x | 0, yi = y | 0;
+    if (d[(yi * cw + xi) * 4 + 3] > 110) out.push([x0 + x / sc + (Math.random() - 0.5) * step * 0.25, y0 + y / sc + (Math.random() - 0.5) * step * 0.25, color, (x / sc + x0 - cx) / (w / 2 + 1)]);
+  }
+  return out;
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function capPts(a, n) { shuffle(a); if (a.length > n) a.length = n; return a; }
+
+class Group {
+  constructor(max, size) { this.max = max; this.n = 0; this.size = size; const F = () => new Float32Array(max); this.x = F(); this.y = F(); this.tx = F(); this.ty = F(); this.a = F(); this.ta = F(); this.r = F(); this.g = F(); this.b = F(); this.sp = F(); this.ph = F(); for (let i = 0; i < max; i++) { this.sp[i] = 1.4 + Math.random() * 1.6; this.ph[i] = Math.random() * 6.28; } }
+  set(pts, from) {
+    const m = Math.min(pts.length, this.max);
+    for (let i = 0; i < m; i++) {
+      const p = pts[i];
+      if (this.a[i] < 0.03 || i >= this.n) { const f = from(i); this.x[i] = f[0]; this.y[i] = f[1]; this.a[i] = f[2] || 0; }
+      this.tx[i] = p[0]; this.ty[i] = p[1]; this.ta[i] = 1; this.r[i] = p[2][0]; this.g[i] = p[2][1]; this.b[i] = p[2][2];
+    }
+    for (let i = m; i < this.n; i++) { this.ta[i] = 0; this.tx[i] = this.x[i] + (Math.random() - 0.5) * 60; this.ty[i] = this.y[i] - 20 - Math.random() * 60; }
+    this.n = Math.max(this.n, m);
+  }
+  fadeAll(drift) { for (let i = 0; i < this.n; i++) { this.ta[i] = 0; if (drift) { this.tx[i] = this.x[i] + (Math.random() - 0.5) * drift; this.ty[i] = this.y[i] - Math.random() * drift; } } }
+  update(dt, T) {
+    for (let i = 0; i < this.n; i++) {
+      const k = 1 - Math.exp(-dt * this.sp[i]);
+      this.x[i] += (this.tx[i] - this.x[i]) * k;
+      this.y[i] += (this.ty[i] - this.y[i]) * k;
+      this.a[i] += (this.ta[i] - this.a[i]) * Math.min(1, dt * (this.ta[i] > this.a[i] ? 1.3 : 1.8));
+    }
+    while (this.n > 0 && this.ta[this.n - 1] === 0 && this.a[this.n - 1] < 0.01) this.n--;
+  }
+  emit(put, T) { for (let i = 0; i < this.n; i++) { const a = this.a[i]; if (a < 0.01) continue; const tw = 0.9 + 0.1 * Math.sin(T * 2.4 + this.ph[i] * 9); put(this.x[i], this.y[i], this.size, this.r[i], this.g[i], this.b[i], a * tw); } }
+}
+const gKiss = new Group(5000, 1.35), gIntro = new Group(5000, 2.6), gTitle = new Group(7000, 2.0), gSub = new Group(7000, 1.45);
+let texts = null, subAlt = false, subTimer = 26, introPhase = 0;
+const C_GOLD = [1.0, 0.82, 0.55], C_PINK = [1.0, 0.62, 0.78], C_SOFT = [1.0, 0.9, 0.86];
+function buildTexts() {
+  const L = TXT[LANG], ar = LANG === 'ar';
+  const small = Math.min(W, H * 0.62);
+  const tfs = clamp(small * 0.1, 26, 52), sfs = clamp(small * 0.038, 13, 19) * (ar ? 1.18 : 1);
+  const bottom = H - Math.max(20, H * 0.03);
+  const lh = sfs * (ar ? 1.55 : 1.38);
+  const subY = bottom - lh * 0.5, titleY = bottom - lh - sfs * 1.7 - tfs * 0.12;
+  const tFont = ar ? `700 ${tfs * 0.95}px ${ARF}` : `italic 600 ${tfs}px ${SCRIPT}`;
+  const sFont = f => ar ? `400 ${f}px ${ARF}` : `italic 400 ${f}px ${SERIF}`;
+  const title = [];
+  sampleLine(L.title, tFont, W / 2, titleY, 0.75, null, title);
+  title.forEach(p => { p[2] = mixv(C_GOLD, C_PINK, clamp((p[3] + 1) / 2, 0, 1)); });
+  const sub1 = sampleLine(L.sub1, sFont(sfs), W / 2, subY, 0.55, C_SOFT, []);
+  const afs = sfs * 0.94;
+  const sub2 = [];
+  sampleLine(L.sub2[0], sFont(afs), W / 2, bottom - lh, 0.55, C_SOFT, sub2);
+  sampleLine(L.sub2[1], sFont(afs * (W < 420 && !ar ? 0.92 : 1)), W / 2, bottom, 0.55, C_SOFT, sub2);
+  const intro = [];
+  const ifs = clamp(small * 0.13, 34, 76);
+  sampleLine(L.intro, ar ? `700 ${ifs * 0.9}px ${ARF}` : `italic 600 ${ifs}px ${SCRIPT}`, W / 2, H * 0.44, 1.1, C_PINK, intro);
+  sampleLine('♡', `400 ${ifs * 0.55}px ${SERIF}`, W / 2, H * 0.44 + ifs * 0.75, 1.0, C_GOLD, intro);
+  intro.forEach(p => { if (p[2] === C_PINK) p[2] = mixv(C_PINK, C_GOLD, clamp((p[3] + 1) / 2, 0, 1)); });
+  const kfs = clamp(small * 0.035, 12.5, 17) * (ar ? 1.15 : 1), kl = kfs * (ar ? 1.6 : 1.45), kiss2 = [];
+  sampleLine(L.kiss[0], sFont(kfs * (W < 420 && !ar ? 0.9 : 1)), W / 2, H * 0.3 - kl * 0.5, 0.5, [1.0, 0.86, 0.9], kiss2);
+  sampleLine(L.kiss[1], sFont(kfs), W / 2, H * 0.3 + kl * 0.5, 0.5, [1.0, 0.86, 0.9], kiss2);
+  texts = { kiss: capPts(kiss2, gKiss.max), title: capPts(title, gTitle.max), sub1: capPts(sub1, gSub.max), sub2: capPts(sub2, gSub.max), intro: capPts(intro, gIntro.max), titleY, subY, tfs };
+  if (introPhase >= 2) { gTitle.set(texts.title, () => [W / 2, H]); gSub.set(subAlt ? texts.sub2 : texts.sub1, () => [W / 2, H]); }
+  if (kiss.textOn && gKiss.n) gKiss.set(texts.kiss, () => [W / 2, H * 0.3]);
+}
+function applyLangHTML() {
+  $('msgText').innerHTML = TXT[LANG].msg;
+  $('msg').classList.toggle('ar', LANG === 'ar');
+  $('msg').setAttribute('dir', LANG === 'ar' ? 'rtl' : 'ltr');
+  $('bLang').textContent = LANG === 'ar' ? 'EN' : 'ع';
+  $('bLang').setAttribute('aria-label', LANG === 'ar' ? 'English' : 'العربية');
+}
+
+// ---------------------------------------------------------------- the 5 + 4 = 54 heart effect
+const fx = {
+  active: false, t: 0, n: 0,
+  x: new Float32Array(9000), y: new Float32Array(9000), sx: new Float32Array(9000), sy: new Float32Array(9000),
+  gx: new Float32Array(9000), gy: new Float32Array(9000), kind: new Uint8Array(9000), del: new Float32Array(9000),
+  vx: new Float32Array(9000), vy: new Float32Array(9000), col: new Float32Array(27000), ph: new Float32Array(9000),
+  tapX: 0, tapY: 0,
+  start(x, y) { this.active = true; this.t = 0; this.tapX = x; this.tapY = y; this.layout(true); },
+  layout(fresh) {
+    const cx = W / 2, cy = H * 0.34;
+    const fs = Math.min(W * 0.27, H * 0.16);
+    tctx.font = `700 ${fs}px ${SERIF}`;
+    const w5 = tctx.measureText('5').width, w54 = tctx.measureText('54').width;
+    const pts = [];
+    sampleLine('54', `700 ${fs}px ${SERIF}`, 0, fs * 0.36, Math.max(1.4, fs / 52), null, pts);
+    const split = -w54 / 2 + w5;
+    const five = capPts(pts.filter(p => p[0] < split), 1300), four = capPts(pts.filter(p => p[0] >= split), 1300);
+    const hs = fs * 0.072, hp = [];
+    for (let i = 0; i < 900; i++) { const a = Math.random() * 6.2832, j = 1 + (Math.random() - 0.5) * 0.06; hp.push([16 * Math.pow(Math.sin(a), 3) * hs * j, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * hs * j - fs * 0.02]); }
+    for (let i = 0; i < 260; i++) { const a = Math.random() * 6.2832, r = Math.sqrt(Math.random()) * 0.92; hp.push([16 * Math.pow(Math.sin(a), 3) * hs * r, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * hs * r - fs * 0.02, 1]); }
+    const tfs = clamp(Math.min(W, H * 0.6) * 0.04, 13, 20);
+    const fxFont = LANG === 'ar' ? `400 ${tfs * 1.15}px ${ARF}` : `italic 400 ${tfs}px ${SERIF}`;
+    const txt = capPts(sampleLine(TXT[LANG].fx, fxFont, 0, 17 * hs + tfs * 1.8, 0.7, null, []), 3000);
+    this.cx = cx; this.cy = cy; this.sep = Math.min(W * 0.26, fs * 1.15);
+    let n = 0;
+    const add = (p, kind, c) => { this.gx[n] = p[0]; this.gy[n] = p[1]; this.kind[n] = kind; this.col[n * 3] = c[0]; this.col[n * 3 + 1] = c[1]; this.col[n * 3 + 2] = c[2]; if (fresh) { this.del[n] = Math.random() * 0.35; this.ph[n] = Math.random() * 6.28; const a = Math.random() * 6.2832, r = Math.random() * 60; this.sx[n] = this.tapX + Math.cos(a) * r; this.sy[n] = this.tapY + Math.sin(a) * r; this.x[n] = this.sx[n]; this.y[n] = this.sy[n]; const va = Math.random() * 6.2832, vs = 40 + Math.random() * 120; this.vx[n] = Math.cos(va) * vs; this.vy[n] = Math.sin(va) * vs - 40; } n++; };
+    five.forEach(p => add(p, 0, [1.0, 0.7, 0.3]));
+    four.forEach(p => add(p, 1, [1.0, 0.42, 0.68]));
+    hp.forEach(p => add(p, p[2] ? 3 : 2, mixv(C_PINK, C_GOLD, clamp(0.5 + p[0] / (32 * hs), 0, 1))));
+    txt.forEach(p => add(p, 4, [1.0, 0.9, 0.93]));
+    if (fresh) for (let i = 0; i < n; i++) if (this.kind[i] >= 2) { const a = Math.random() * 6.2832, r = Math.max(W, H) * (0.3 + Math.random() * 0.3); if (this.kind[i] === 4) { this.sx[i] = this.cx + this.gx[i] + (Math.random() - 0.5) * 80; this.sy[i] = this.cy + this.gy[i] + 40 + Math.random() * 60; } else { this.sx[i] = this.cx + Math.cos(a) * r; this.sy[i] = this.cy + Math.sin(a) * r; } this.x[i] = this.sx[i]; this.y[i] = this.sy[i]; }
+    this.n = n;
+  },
+  update(dt) {
+    if (!this.active) return;
+    this.t += dt; const t = this.t;
+    if (t > 6.6) { this.active = false; return; }
+    const sepK = 1 - ease((t - 1.3) / 1.5);
+    const pulse = 1 + 0.035 * Math.sin(Math.max(0, t - 2.8) * 5.0) * ss(2.8, 3.2, t);
+    for (let i = 0; i < this.n; i++) {
+      const k = this.kind[i];
+      let tx = this.cx + this.gx[i], ty = this.cy + this.gy[i], st = 0.15, dur = 1.15;
+      if (k === 0) tx -= this.sep * sepK;
+      else if (k === 1) tx += this.sep * sepK;
+      else if (k <= 3) { tx = this.cx + this.gx[i] * pulse; ty = this.cy + this.gy[i] * pulse; st = 1.7; dur = 1.3; }
+      else { st = 2.7; dur = 1.1; }
+      const e = ease((t - st - this.del[i]) / dur);
+      let x = this.sx[i] + (tx - this.sx[i]) * e, y = this.sy[i] + (ty - this.sy[i]) * e;
+      if (t > 5.0) { const u = t - 5.0; x += this.vx[i] * u * u * 0.6; y += this.vy[i] * u * u * 0.6; }
+      x += Math.sin(t * 2 + this.ph[i]) * 0.4; y += Math.cos(t * 1.7 + this.ph[i]) * 0.4;
+      this.x[i] = x; this.y[i] = y;
+    }
+  },
+  emit(put) {
+    if (!this.active) return;
+    const t = this.t, fade = 1 - ss(5.0, 6.5, t);
+    for (let i = 0; i < this.n; i++) {
+      const k = this.kind[i];
+      const st = k <= 1 ? 0 : k <= 3 ? 1.6 : 2.6;
+      let a = ss(st, st + 0.5, t) * fade;
+      if (k === 3) a *= 0.35;
+      if (a < 0.01) continue;
+      const glow = k <= 1 ? 1 + 0.4 * ss(2.6, 3.0, t) * (0.6 + 0.4 * Math.sin(t * 5)) : 1;
+      put(this.x[i], this.y[i], k <= 1 ? 2.7 : k <= 3 ? 2.9 : 2.3, this.col[i * 3] * glow, this.col[i * 3 + 1] * glow, this.col[i * 3 + 2] * glow, Math.min(1, a));
+    }
+  }
+};
+
+// ---------------------------------------------------------------- state, time, controls
+let T = 0, s = 0.6, auto = true, target = 0.6, paused = false, fade = 0, introT = 0;
+let glow54 = 0, msgOpen = false, msgTimer = 0;
+// hidden surprise: tap Osama or Amal
+const kiss = { active: false, t: 0, hearts: [], spawned: 0, textOn: false };
+const CSJ = 1.32;
+function localToScreen(lx, ly) {
+  const qx = lx * CSJ, qy = ly * CSJ + ROPE, ca = Math.cos(swingAng), sa = Math.sin(swingAng);
+  const wx = PIV[0] + ca * qx - sa * qy, wy = PIV[1] + sa * qx + ca * qy;
+  return [(wx - view.x) * S, (wy - view.y) * S];
+}
+function screenToLocal(X, Y) {
+  const dx = view.x + X / S - PIV[0], dy = view.y + Y / S - PIV[1], ca = Math.cos(swingAng), sa = Math.sin(swingAng);
+  const qx = ca * dx + sa * dy, qy = -sa * dx + ca * dy;
+  return [qx / CSJ, (qy - ROPE) / CSJ];
+}
+function onCouple(X, Y) {
+  const [lx, ly] = screenToLocal(X, Y);
+  if (ly > -0.18 && ly < -0.002 && lx > -0.115 && lx < 0.098) return true;
+  if (ly > 0.03 && ly < 0.088 && lx > -0.08 && lx < 0.07) return true;
+  return false;
+}
+const KE = (t, a, b) => ease((t - a) / (b - a));
+function kissPose(st) {
+  // returns the pose offsets for the current moment of the kiss
+  const t = kiss.t;
+  const turnO = KE(t, 0, 1.3) * (1 - KE(t, 6.4, 7.8));
+  const liftA = KE(t, 0.5, 1.8) * (1 - KE(t, 5.6, 6.8));
+  const hug = KE(t, 1.4, 2.8) * (1 - KE(t, 7.0, 8.4));
+  const lean = KE(t, 2.6, 3.8) * (1 - KE(t, 5.8, 6.8));
+  const rest = KE(t, 5.9, 6.9) * (1 - KE(t, 7.4, 8.6));
+  const armK = KE(t, 1.0, 2.2) * (1 - KE(t, 7.2, 8.6));
+  st.lean = st.lean + (0 - st.lean) * liftA; st.lean = st.lean + (1 - st.lean) * rest;
+  st.arm = st.arm + (1 - st.arm) * armK;
+  return {
+    kb: [0.006 * turnO + 0.008 * lean + 0.003 * hug, 0.004 * hug + 0.008 * lean + 0.003 * rest],
+    ko: [0.006 * turnO + 0.010 * lean, 0.008 * lean, 0.12 * turnO + 0.10 * lean],
+    ka: [-0.006 * liftA - 0.020 * lean, -0.004 * liftA - 0.014 * lean, -0.22 * lean],
+  };
+}
+try {
+  const q = new URLSearchParams(location.search);
+  if (q.has('s')) { s = target = ((parseFloat(q.get('s')) % 4) + 4) % 4; auto = false; }
+  if (q.has('skip')) { introPhase = 3; fade = 1; }
+} catch (e) {}
+
+function advanceSeason(dt) {
+  if (auto) s = (s + dt * 4 / CYCLE) % 4;
+  else { const d = ((target - s) % 4 + 4) % 4; if (d > 0.0005 && d < 3.999) { const step = Math.min(d, dt * Math.max(0.12, Math.min(0.75, d * 0.9))); s = (s + step) % 4; } }
+}
+const ui = $('ui'); let uiTimer = 0;
+function showUI() { ui.classList.add('show'); uiTimer = 3.8; }
+function refreshUI() {
+  for (let k = 0; k < 4; k++) $('b' + k).classList.toggle('on', !auto && Math.round(target - 0.5) === k);
+  $('bAuto').classList.toggle('on', auto);
+  $('icoPause').innerHTML = paused ? '<path d="M8 5l11 7-11 7z"/>' : '<path d="M9 5v14M15 5v14"/>';
+  $('bPause').setAttribute('aria-label', paused ? 'Play' : 'Pause');
+}
+for (let k = 0; k < 4; k++) $('b' + k).addEventListener('click', e => { e.stopPropagation(); auto = false; target = k + 0.5; refreshUI(); showUI(); });
+$('bLang').addEventListener('click', e => {
+  e.stopPropagation(); showUI();
+  LANG = LANG === 'ar' ? 'en' : 'ar';
+  try { localStorage.setItem('tes-lang', LANG); } catch (err) {}
+  applyLangHTML();
+  buildTexts();
+  if (fx.active) fx.layout(false);
+});
+$('bAuto').addEventListener('click', e => { e.stopPropagation(); auto = true; refreshUI(); showUI(); });
+$('bPause').addEventListener('click', e => { e.stopPropagation(); paused = !paused; refreshUI(); showUI(); });
+const fsEl = document.documentElement;
+const canFS = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+if (!canFS) $('bFull').style.display = 'none';
+$('bFull').addEventListener('click', e => {
+  e.stopPropagation(); showUI();
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const r = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); if (r && r.catch) r.catch(() => {}); }
+  } catch (err) {}
+});
+ui.addEventListener('pointerdown', e => e.stopPropagation());
+refreshUI();
+applyLangHTML();
+
+// optional music: plays only if a music.mp3 sits next to this page
+const bgm = $('bgm'); let musicOn = false, musicOk = true;
+bgm.addEventListener('error', () => { musicOk = false; });
+function startMusic() { if (musicOn || !musicOk) return; try { const p = bgm.play(); if (p && p.then) p.then(() => { musicOn = true; $('bSound').style.display = ''; }).catch(() => {}); } catch (e) {} }
+$('bSound').addEventListener('click', e => { e.stopPropagation(); bgm.muted = !bgm.muted; $('icoSound').innerHTML = bgm.muted ? '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 10l4 4M21 10l-4 4"/>' : '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6"/>'; showUI(); });
+
+let swingAng = 0;
+function engravingScreen() {
+  const ca = Math.cos(swingAng), sa = Math.sin(swingAng), qy = ROPE + 0.0135 * 1.32;
+  const wx = PIV[0] - sa * qy, wy = PIV[1] + ca * qy;
+  return [(wx - view.x) * S, (wy - view.y) * S];
+}
+function openMsg() { msgOpen = true; msgTimer = 8; $('msg').classList.add('show'); }
+function closeMsg() { msgOpen = false; $('msg').classList.remove('show'); }
+$('msg').addEventListener('pointerdown', e => { e.stopPropagation(); closeMsg(); });
+canvas.addEventListener('pointerdown', e => {
+  startMusic();
+  showUI();
+  if (introPhase < 2) return;
+  const [ex, ey] = engravingScreen();
+  if (Math.hypot(e.clientX - ex, e.clientY - ey) < Math.max(30, cellCss * 7)) { openMsg(); return; }
+  if (onCouple(e.clientX, e.clientY)) { if (!kiss.active) { kiss.active = true; kiss.t = 0; kiss.hearts = []; kiss.spawned = 0; kiss.textOn = false; } return; }
+  if (!fx.active) fx.start(e.clientX, e.clientY);
+});
+window.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') showUI(); });
+window.addEventListener('keydown', e => {
+  showUI();
+  if (e.code === 'Space') { paused = !paused; refreshUI(); e.preventDefault(); }
+  else if (e.key >= '1' && e.key <= '4') { auto = false; target = +e.key - 0.5; refreshUI(); }
+  else if (e.key === 'a' || e.key === 'A') { auto = true; refreshUI(); }
+  else if (e.key === 'f' || e.key === 'F') $('bFull').click();
+  else if (e.key === 'Escape') closeMsg();
+});
+let rsT = 0;
+const onResize = () => { clearTimeout(rsT); rsT = setTimeout(layout, 120); };
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', onResize);
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); }, false);
+canvas.addEventListener('webglcontextrestored', () => location.reload(), false);
+
+// ---------------------------------------------------------------- render
+function render(st, wind) {
+  // 1. the scene, one fragment per dot
+  gl.bindFramebuffer(gl.FRAMEBUFFER, tScene.fb); gl.viewport(0, 0, grid.w, grid.h);
+  gl.disable(gl.BLEND);
+  useQuad(P_SCENE);
+  const P = P_SCENE;
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tStatic); gl.uniform1i(P.u.uStatic, 0);
+  U(P, 'uGrid', grid.w, grid.h); U(P, 'uView', view.x, view.y, view.w, view.h);
+  U(P, 'uT', T % 3600); U(P, 'uCell', cellCss / S); U(P, 'uWind', wind);
+  U(P, 'uLeaf', st.leaf); U(P, 'uHue', st.hue); U(P, 'uBloom', st.bloom); U(P, 'uSnowG', st.snowG); U(P, 'uSnowB', st.snowB);
+  U(P, 'uLitter', st.litter); U(P, 'uFlowers', st.flowers); U(P, 'uRays', st.rays); U(P, 'uMist', st.mist); U(P, 'uGlitter', st.glitter); U(P, 'uDapple', st.dapple); U(P, 'uAutumn', st.autumn);
+  U3(P, 'uSkyTop', st.skyTop); U3(P, 'uSkyHor', st.skyHor); U3(P, 'uSunCol', st.sun); U3(P, 'uWaterFar', st.wFar); U3(P, 'uWaterNear', st.wNear);
+  U3(P, 'uGrassD', st.gD); U3(P, 'uGrassL', st.gL); U3(P, 'uTreeCol', st.tree); U3(P, 'uHill', st.hill); U3(P, 'uWood', st.wood);
+  U3(P, 'uCharLight', st.light); U3(P, 'uOTop', st.oTop); U3(P, 'uOLeg', st.oLeg); U3(P, 'uATop', st.aTop); U3(P, 'uASkirt', st.aSkirt); U3(P, 'uShoeA', st.aShoe);
+  U(P, 'uScarfO', 0.36, 0.075, 0.105); U(P, 'uOCoat', st.oCoat); U(P, 'uScarfA', 0.74, 0.16, 0.22);
+  U(P, 'uScarf', st.scarf); U(P, 'uBlanket', st.blanket); U(P, 'uLean', st.lean); U(P, 'uArm', st.arm); U(P, 'uAng', swingAng);
+  U(P, 'uBr1', 0.0012 * Math.sin(T * 1.35)); U(P, 'uBr2', 0.0011 * Math.sin(T * 1.5 + 1.3)); U(P, 'uFeet', 0.003 * Math.sin(T * 1.1));
+  U(P, 'uGlow54', glow54); U(P, 'uPivot', PIV[0], PIV[1]); U(P, 'uRope', ROPE);
+  const kp = st.kiss || { kb: [0, 0], ko: [0, 0, 0], ka: [0, 0, 0] };
+  U(P, 'uKB', kp.kb[0], kp.kb[1]); U(P, 'uKO', kp.ko[0], kp.ko[1], kp.ko[2]); U(P, 'uKA', kp.ka[0], kp.ka[1], kp.ka[2]);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  // 2. falling leaves, petals, snow, butterflies, fireflies - drawn as dots on the same grid
+  const [nn, na] = fillGrid(T, st);
+  if (na > 0) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, gBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, gData.subarray(0, na * 7));
+    usePoints(P_PART, gBuf); U(P_PART, 'uView', view.x, view.y, view.w, view.h);
+    gl.enable(gl.BLEND);
+    if (nn > 0) { gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.POINTS, 0, nn); }
+    if (na > nn) { gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.drawArrays(gl.POINTS, nn, na - nn); }
+    gl.disable(gl.BLEND);
+  }
+  // 3. bloom
+  useQuad(P_BLUR);
+  gl.activeTexture(gl.TEXTURE0); gl.uniform1i(P_BLUR.u.uTex, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, tBlurA.fb); gl.bindTexture(gl.TEXTURE_2D, tScene.t); U(P_BLUR, 'uDir', 1 / grid.w, 0); U(P_BLUR, 'uTh', 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, tBlurB.fb); gl.bindTexture(gl.TEXTURE_2D, tBlurA.t); U(P_BLUR, 'uDir', 0, 1 / grid.h); U(P_BLUR, 'uTh', 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  // 4. dots on screen
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+  useQuad(P_DOT);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tScene.t); gl.uniform1i(P_DOT.u.uScene, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tBlurB.t); gl.uniform1i(P_DOT.u.uBlur, 1);
+  gl.activeTexture(gl.TEXTURE0);
+  U(P_DOT, 'uGrid', grid.w, grid.h); U(P_DOT, 'uRes', canvas.width, canvas.height); U(P_DOT, 'uCellDev', cellDev); U(P_DOT, 'uFade', fade);
+  let dim = fx.active ? ss(0, 0.7, fx.t) * (1 - ss(5.0, 6.4, fx.t)) : 0, dimY = H * 0.36;
+  if (!fx.active && kiss.textOn) { dim = 0.55 * ss(6.6, 7.6, kiss.t) * (1 - ss(12.0, 13.4, kiss.t)); dimY = H * 0.3; }
+  U(P_DOT, 'uDim', dim); U(P_DOT, 'uDimC', W / 2 * dpr, (H - dimY) * dpr);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  // 5. glowing words and the 54 heart
+  let n = 0;
+  const put = (x, y, sz, r, g, b, a) => { if (n >= MAXO) return; const j = n * 7; oData[j] = x; oData[j + 1] = y; oData[j + 2] = sz; oData[j + 3] = r; oData[j + 4] = g; oData[j + 5] = b; oData[j + 6] = a * 0.7; n++; };
+  gIntro.emit(put, T); gTitle.emit(put, T); gSub.emit(put, T); fx.emit(put); gKiss.emit(put, T);
+  for (const h of kiss.hearts) { const a = Math.min(1, h.age * 3) * (1 - ss(h.life * 0.6, h.life, h.age)); if (a <= 0.01) continue; const cx = h.x + Math.sin(h.age * 2 + h.ph) * 6, cy = h.y - h.age * 22; for (let i = 0; i < 34; i++) { const u = i / 34 * 6.2832; const hx = 16 * Math.pow(Math.sin(u), 3), hy = 13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u); put(cx + hx * h.s, cy - hy * h.s, 1.9, h.c[0], h.c[1], h.c[2], a); } }
+  if (n > 0) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, oBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, oData.subarray(0, n * 7));
+    usePoints(P_OV, oBuf); U(P_OV, 'uRes', W, H); U(P_OV, 'uDpr', dpr);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); U(P_OV, 'uSh', 1); U(P_OV, 'uSz', 4.0);
+    gl.drawArrays(gl.POINTS, 0, n);
+    gl.blendFunc(gl.ONE, gl.ONE); U(P_OV, 'uSh', 0); U(P_OV, 'uSz', 1.0);
+    gl.drawArrays(gl.POINTS, 0, n);
+    gl.disable(gl.BLEND);
+  }
+}
+
+// ---------------------------------------------------------------- performance: lighten the dot grid on slower phones
+let perfAcc = 0, perfN = 0, perfWarm = 0, perfSteps = 0;
+function perf(dt) {
+  perfWarm += dt; if (perfWarm < 2.5 || perfSteps >= 4) return;
+  perfAcc += dt; perfN++;
+  if (perfN >= 90) {
+    const avg = perfAcc / perfN; perfAcc = 0; perfN = 0;
+    if (avg > 0.026) { perfSteps++; if (maxDpr > 1.5 && (window.devicePixelRatio || 1) > 1.5) maxDpr = 1.5; else quality = Math.min(1.7, quality * 1.2); layout(); perfWarm = 0; }
+  }
+}
+
+// ---------------------------------------------------------------- loop
+layout();
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  perf(dt);
+  if (uiTimer > 0) { uiTimer -= dt; if (uiTimer <= 0) ui.classList.remove('show'); }
+  if (msgOpen) { msgTimer -= dt; if (msgTimer <= 0) closeMsg(); }
+  glow54 += ((msgOpen ? 1 : 0.12 + 0.12 * Math.sin(T * 1.3)) - glow54) * Math.min(1, dt * 3);
+  const wind = 0.6 + 0.3 * Math.sin(T * 0.21) + 0.15 * Math.sin(T * 0.67 + 1);
+  if (!paused) {
+    T += dt;
+    introT += dt;
+    if (introPhase === 0) { gIntro.set(texts.intro, () => { const a = Math.random() * 6.2832, r = 80 + Math.random() * Math.max(W, H) * 0.4; return [W / 2 + Math.cos(a) * r, H * 0.44 + Math.sin(a) * r]; }); introPhase = 1; }
+    if (introPhase === 1 && introT > 4.2) {
+      introPhase = 2;
+      gTitle.set(texts.title, i => i < gIntro.n ? [gIntro.x[i], gIntro.y[i], gIntro.a[i] * 0.9] : [W / 2 + (Math.random() - 0.5) * W, H * 0.44, 0]);
+      gSub.set(texts.sub1, i => { const j = (i * 7 + 13) % Math.max(1, gIntro.n); return [gIntro.x[j] || W / 2, gIntro.y[j] || H / 2, 0]; });
+      for (let i = 0; i < gIntro.n; i++) { gIntro.a[i] = 0; gIntro.ta[i] = 0; }
+      gIntro.n = 0;
+    }
+    if (introPhase === 3) { gTitle.set(texts.title, () => [W / 2, H * 0.9]); gSub.set(texts.sub1, () => [W / 2, H * 0.95]); introPhase = 2; }
+    fade = Math.min(1, fade + dt * (introT > 2.4 ? 0.4 : 0));
+    if (introPhase === 2) {
+      subTimer -= dt;
+      if (subTimer <= 0) { subAlt = !subAlt; subTimer = subAlt ? 11 : 30; gSub.set(subAlt ? texts.sub2 : texts.sub1, () => [W / 2 + (Math.random() - 0.5) * W * 0.8, H - Math.random() * 40]); }
+    }
+    advanceSeason(dt);
+    swingAng = 0.046 * Math.sin(2 * Math.PI * T / 4.8) + 0.006 * Math.sin(2 * Math.PI * T / 2.4 + 1.0);
+  }
+  const st = seasonState(s, T);
+  if (kiss.active) {
+    if (!paused) kiss.t += dt;
+    const t = kiss.t;
+    if (t < 9) st.kiss = kissPose(st);
+    if (!paused && t > 3.8 && t < 5.9 && kiss.spawned < Math.floor((t - 3.8) / 0.3) + 1) {
+      kiss.spawned++;
+      const [kx, ky] = localToScreen(0.003, -0.128);
+      kiss.hearts.push({ x: kx + (Math.random() - 0.5) * 50, y: ky - 8 - Math.random() * 18, s: 0.35 + Math.random() * 0.3, age: 0, life: 1.8 + Math.random() * 0.6, ph: Math.random() * 6.28, c: Math.random() < 0.55 ? [1.0, 0.5, 0.72] : [1.0, 0.8, 0.45] });
+    }
+    if (!kiss.textOn && t > 6.6) {
+      kiss.textOn = true;
+      const [kx, ky] = localToScreen(0.003, -0.128);
+      gKiss.set(texts.kiss, () => [kx + (Math.random() - 0.5) * 30, ky + (Math.random() - 0.5) * 20, 0]);
+    }
+    if (t > 12.0 && gKiss.ta[0] > 0) gKiss.fadeAll(25);
+    if (t > 13.6) { kiss.active = false; kiss.textOn = false; }
+  }
+  if (!paused) {
+    for (let i = kiss.hearts.length - 1; i >= 0; i--) { const h = kiss.hearts[i]; h.age += dt; if (h.age > h.life) kiss.hearts.splice(i, 1); }
+    gKiss.update(dt, T);
+    updateGrid(dt, T, st, wind);
+    gIntro.update(dt, T); gTitle.update(dt, T); gSub.update(dt, T);
+    fx.update(dt);
+  }
+  render(st, wind);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
