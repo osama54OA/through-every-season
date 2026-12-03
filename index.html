@@ -1431,8 +1431,10 @@ const music = {
     const a = this.el(i);
     a.loop = this.mode === 'one';
     clearTimeout(this.pauseT[i]);
-    if (a.paused) { const p = a.play(); if (p && p.catch) p.catch(() => {}); }
     this.fade(i, 1, dur);
+    if (!a.paused) return Promise.resolve(true);
+    let p; try { p = a.play(); } catch (e) { return Promise.resolve(false); }
+    return (p && p.then ? p : Promise.resolve()).then(() => true, () => false);
   },
   stop(i, dur) {
     if (!this.els[i]) return;
@@ -1441,7 +1443,7 @@ const music = {
     this.pauseT[i] = setTimeout(() => { if (i !== this.cur || !this.playing) this.els[i].pause(); }, dur * 1000 + 120);
   },
   select(i, auto) {
-    if (i === this.cur) { if (!this.playing) this.play(); else if (auto && this.els[i]) { this.els[i].currentTime = 0; this.nextFired[i] = false; } return; }
+    if (i === this.cur) { if (!this.playing || (this.els[i] && this.els[i].paused)) this.play(); else if (auto && this.els[i]) { this.els[i].currentTime = 0; this.nextFired[i] = false; } return; }
     const prev = this.cur; this.cur = i;
     const a = this.el(i);
     if (a.paused) { try { a.currentTime = 0; } catch (e) {} }
@@ -1451,9 +1453,17 @@ const music = {
     this.start(i, XF);
     this.refresh();
   },
-  play() { this.playing = true; this.started = true; this.nextFired[this.cur] = false; this.start(this.cur, 0.9); this.refresh(); },
+  play() { this.playing = true; this.started = true; this.nextFired[this.cur] = false; this.start(this.cur, 0.9).then(ok => { if (!ok) { this.playing = false; this.started = false; this.refresh(); } }); this.refresh(); },
   pause() { this.playing = false; this.stop(this.cur, 0.45); this.refresh(); },
-  firstTap() { if (this.started) { this.ensureCtx(); return; } this.started = true; this.playing = true; this.start(this.cur, 2.2); this.refresh(); },
+  firstTap() {
+    this.ensureCtx();
+    if (this.started) return;
+    this.start(this.cur, 2.2).then(ok => {
+      if (this.started) return;
+      if (ok && (!this.ctx || this.ctx.state === 'running')) { this.started = true; this.playing = true; this.refresh(); }
+      else if (this.ctx && ok) this.ctx.resume().then(() => { if (this.ctx.state === 'running' && !this.started) { this.started = true; this.playing = true; this.refresh(); } }).catch(() => {});
+    });
+  },
   setVol(v) {
     this.vol = v;
     if (this.master && this.ctx) { const t = this.ctx.currentTime; this.master.gain.cancelScheduledValues(t); this.master.gain.setValueAtTime(this.master.gain.value, t); this.master.gain.linearRampToValueAtTime(this.level(), t + 0.12); }
@@ -1487,6 +1497,10 @@ $('mAll').addEventListener('click', e => { e.stopPropagation(); showUI(); music.
 ['pointerdown', 'pointermove', 'touchstart'].forEach(ev => playerEl.addEventListener(ev, e => { e.stopPropagation(); if (ev !== 'pointermove' || e.pointerType === 'mouse') showUI(); }, { passive: true }));
 music.refresh();
 applyLangHTML();
+// music starts on the very first touch anywhere (phones only allow sound after a real touch)
+['touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (!music.started) music.firstTap(); }, { capture: true, passive: true }));
+// and some browsers allow it straight away when the page opens
+setTimeout(() => { if (!music.started) music.firstTap(); }, 400);
 try { if (new URLSearchParams(location.search).has('dbg')) window.__m = music; } catch (e) {}
 
 let swingAng = 0;
@@ -1499,7 +1513,6 @@ function openMsg() { msgOpen = true; msgTimer = 8; $('msg').classList.add('show'
 function closeMsg() { msgOpen = false; $('msg').classList.remove('show'); }
 $('msg').addEventListener('pointerdown', e => { e.stopPropagation(); closeMsg(); });
 canvas.addEventListener('pointerdown', e => {
-  music.firstTap();
   showUI();
   if (introPhase < 2) return;
   const [ex, ey] = engravingScreen();
