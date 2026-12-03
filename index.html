@@ -1401,6 +1401,7 @@ const music = {
       this.ok[i] = false; this.refresh();
       if (i === this.cur && this.playing) { const n = this.nextOk(i); if (n !== i) this.select(n, true); }
     });
+    a.addEventListener('playing', () => { if (i === this.cur && !this.started) { this.started = true; this.playing = true; this.refresh(); } });
     a.addEventListener('timeupdate', () => {
       if (i !== this.cur || !this.playing || this.mode !== 'all' || !a.duration || this.nextFired[i]) return;
       if (a.duration - a.currentTime < XF) { this.nextFired[i] = true; this.select(this.nextOk(i), true); }
@@ -1456,13 +1457,10 @@ const music = {
   play() { this.playing = true; this.started = true; this.nextFired[this.cur] = false; this.start(this.cur, 0.9).then(ok => { if (!ok) { this.playing = false; this.started = false; this.refresh(); } }); this.refresh(); },
   pause() { this.playing = false; this.stop(this.cur, 0.45); this.refresh(); },
   firstTap() {
+    // runs inside the touch itself: create/resume the audio engine and press play in the same moment
     this.ensureCtx();
     if (this.started) return;
-    this.start(this.cur, 2.2).then(ok => {
-      if (this.started) return;
-      if (ok && (!this.ctx || this.ctx.state === 'running')) { this.started = true; this.playing = true; this.refresh(); }
-      else if (this.ctx && ok) this.ctx.resume().then(() => { if (this.ctx.state === 'running' && !this.started) { this.started = true; this.playing = true; this.refresh(); } }).catch(() => {});
-    });
+    this.start(this.cur, 2.2).then(ok => { if (!ok && !this.started) { this.playing = false; this.refresh(); } });
   },
   setVol(v) {
     this.vol = v;
@@ -1498,9 +1496,8 @@ $('mAll').addEventListener('click', e => { e.stopPropagation(); showUI(); music.
 music.refresh();
 applyLangHTML();
 // music starts on the very first touch anywhere (phones only allow sound after a real touch)
-['touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (!music.started) music.firstTap(); }, { capture: true, passive: true }));
-// and some browsers allow it straight away when the page opens
-setTimeout(() => { if (!music.started) music.firstTap(); }, 400);
+['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (!music.started) music.firstTap(); }, { capture: true, passive: true }));
+
 try { if (new URLSearchParams(location.search).has('dbg')) window.__m = music; } catch (e) {}
 
 let swingAng = 0;
